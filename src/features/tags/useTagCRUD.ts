@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import type { Tag, TipoTag } from '@/types';
 import * as api from '@/utils/api';
 import { useConfirm } from '@/context/useConfirm';
+import { showValidationError } from '@/utils/notifications';
+import { translateApiError } from '@/utils/errors';
 
 export type { Tag, TipoTag };
 
@@ -14,14 +16,13 @@ export function useTagCRUD() {
     const [addingNew, setAddingNew] = useState(false);
     const [nuevoNombre, setNuevoNombre] = useState('');
     const [nuevoTipo, setNuevoTipo] = useState<TipoTag>('Evento');
-    const [error, setError] = useState<string | null>(null);
 
     const fetchTags = async () => {
         const response = await api.getTags();
         if (response.success && response.data) {
             setTags(response.data as Tag[]);
         } else {
-            setError(response.error || 'Error al cargar tags');
+            showValidationError(translateApiError(response.error, { fallback: 'Error al cargar tags', details: response.details }));
         }
     };
 
@@ -40,16 +41,15 @@ export function useTagCRUD() {
         setEditingId(null);
         setEditNombre('');
         setEditTipo('Evento');
-        setError(null);
     };
 
     const handleUpdate = async (id: number) => {
         if (!editNombre.trim()) {
-            setError('El nombre no puede estar vacío');
+            showValidationError('El nombre no puede estar vacío');
             return;
         }
         if (!editTipo) {
-            setError('Debe seleccionar un tipo');
+            showValidationError('Debe seleccionar un tipo');
             return;
         }
         
@@ -58,10 +58,9 @@ export function useTagCRUD() {
             setEditingId(null);
             setEditNombre('');
             setEditTipo('Evento');
-            setError(null);
             fetchTags();
         } else {
-            setError(response.error || 'Error al actualizar tag');
+            showValidationError(translateApiError(response.error, { fallback: 'Error al actualizar el tag', details: response.details }));
         }
     };
 
@@ -78,21 +77,26 @@ export function useTagCRUD() {
 
         const response = await api.deleteTag(id);
         if (response.success) {
-            setError(null);
             fetchTags();
         } else {
-            setError(response.error || 'Error al eliminar tag');
+            showValidationError(
+                translateApiError(response.error, {
+                    fallback: 'No se pudo eliminar el tag',
+                    dependents: 'puntos de interés o eventos asociados',
+                    details: response.details,
+                }),
+            );
         }
     };
 
     // Agregar nueva
     const handleCreate = async () => {
         if (!nuevoNombre.trim()) {
-            setError('El nombre no puede estar vacío');
+            showValidationError('El nombre no puede estar vacío');
             return;
         }
         if (!nuevoTipo) {
-            setError('Debe seleccionar un tipo');
+            showValidationError('Debe seleccionar un tipo');
             return;
         }
 
@@ -101,10 +105,9 @@ export function useTagCRUD() {
             setNuevoNombre('');
             setNuevoTipo('Evento');
             setAddingNew(false);
-            setError(null);
             fetchTags();
         } else {
-            setError(response.error || 'Error al agregar tag');
+            showValidationError(translateApiError(response.error, { fallback: 'Error al agregar el tag', details: response.details }));
         }
     };
 
@@ -116,7 +119,6 @@ export function useTagCRUD() {
         addingNew,
         nuevoNombre,
         nuevoTipo,
-        error,
         setEditNombre,
         setEditTipo,
         setAddingNew,
