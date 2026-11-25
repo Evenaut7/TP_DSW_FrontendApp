@@ -8,8 +8,6 @@ import {
   Search,
   ChevronDown,
   ChevronUp,
-  Sun,
-  Moon,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
@@ -17,7 +15,6 @@ import { useTagCRUD } from '@/features/tags';
 import { useAuthAdmin } from '@/features/auth';
 import RedirectModal from '@/components/modals/RedirectModal';
 import { useUser } from '@/features/user';
-import { useTheme } from '@/context/useTheme';
 import { filterPDIs, getImageUrl } from '@/utils/api';
 import type { PDI } from '@/types';
 
@@ -132,7 +129,7 @@ function TagRow({
         }`}
       >
         {/* ID */}
-        <div className="px-6 py-4 text-slate-400 dark:text-slate-500 font-mono text-xs w-16 flex-shrink-0">
+        <div className="hidden sm:block px-6 py-4 text-slate-400 dark:text-slate-500 font-mono text-xs w-16 flex-shrink-0">
           {tag.id}
         </div>
 
@@ -156,8 +153,8 @@ function TagRow({
         </div>
 
         {/* Acciones */}
-        <div className="px-6 py-4 flex-shrink-0">
-          <div className="flex items-center justify-end gap-2">
+        <div className="px-4 sm:px-6 py-4 flex-shrink-0">
+          <div className="flex items-center justify-end gap-2 whitespace-nowrap">
             {isEditing ? (
               <>
                 <button
@@ -225,7 +222,6 @@ function TagRow({
 function TagsPage() {
   const { isAdmin, loading } = useAuthAdmin();
   const { user } = useUser();
-  const { theme, toggleTheme } = useTheme();
   const [showRedirect, setShowRedirect] = useState(false);
   const [busqueda, setBusqueda] = useState('');
 
@@ -336,9 +332,12 @@ function TagsPage() {
 
         {/* Tabla */}
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 overflow-hidden">
+          {/* The ID column is dropped first on small screens; below ~430px the table scrolls horizontally. */}
+          <div className="overflow-x-auto">
+          <div className="min-w-[400px]">
           {/* Encabezado */}
           <div className="flex border-b-2 border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-700/60">
-            <div className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 w-16 flex-shrink-0">
+            <div className="hidden sm:block px-6 py-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 w-16 flex-shrink-0">
               ID
             </div>
             <div className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex-1">
@@ -405,21 +404,11 @@ function TagsPage() {
               </div>
             )}
           </div>
+          </div>
+          </div>
         </div>
       </div>
 
-      {/* Botón dark mode */}
-      <button
-        onClick={toggleTheme}
-        className="fixed bottom-6 right-6 z-50 p-3 rounded-full shadow-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:scale-110 transition-all duration-300"
-        title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
-      >
-        {theme === 'dark' ? (
-          <Sun className="w-5 h-5 text-amber-400" />
-        ) : (
-          <Moon className="w-5 h-5" />
-        )}
-      </button>
     </div>
   );
 }
