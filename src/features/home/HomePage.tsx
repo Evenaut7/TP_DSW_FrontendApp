@@ -16,7 +16,7 @@ export default function HomePage() {
   const { refreshUser } = useUser();
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-white dark:bg-slate-900">
       <Navbar />
       {/* Navbar floats over content, no padding needed */}
       <div>
