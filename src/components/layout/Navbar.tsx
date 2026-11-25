@@ -7,6 +7,7 @@ import AuthModal from '@/features/auth/AuthModal';
 import RegisterModal from '@/features/auth/RegisterModal';
 import WelcomeModal from '@/features/auth/WelcomeModal';
 import Sidebar from '@/components/layout/Sidebar';
+import ThemeToggle from '@/components/layout/ThemeToggle';
 import {
   Map,
   Notebook,
@@ -14,7 +15,6 @@ import {
   CircleUserRound,
   Settings,
   Menu,
-  Sun,
   Sparkles,
   ChevronDown,
 } from 'lucide-react';
@@ -114,12 +114,9 @@ const Navbar = () => {
       {width > 950 ? (
         /* Desktop */
         <nav className="navbar fixed top-6 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[1100px]">
-          <div className="px-4">
-            <Link
-              to="/"
-              className="flex items-center gap-2 no-underline navLogo"
-            >
-              <Sun className="w-6 h-6" />
+          <div className="px-4 flex items-center gap-2">
+            <ThemeToggle iconClassName="w-6 h-6" />
+            <Link to="/" className="no-underline navLogo">
               <span className="navLogo-text">Discover</span>
             </Link>
           </div>
@@ -196,13 +193,12 @@ const Navbar = () => {
             >
               <Menu className="w-6 h-6 text-white" />
             </button>
-            <Link
-              to="/"
-              className="flex items-center gap-2 no-underline navLogo"
-            >
-              <Sun className="w-5 h-5" />
-              <span className="navLogo-text">Discover</span>
-            </Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle iconClassName="w-5 h-5" />
+              <Link to="/" className="no-underline navLogo">
+                <span className="navLogo-text">Discover</span>
+              </Link>
+            </div>
             <div className="w-10" />
           </div>
         </nav>

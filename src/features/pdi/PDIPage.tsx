@@ -3,14 +3,13 @@ import Estrellas from '@/components/ui/Estrellas';
 import { useParams, Link } from 'react-router-dom';
 import { useApiGetById, addFavorito, removeFavorito, getImageUrl } from '@/utils/api';
 import { useUser } from '@/features/user';
-import { useTheme } from '@/context/useTheme';
 import { useState, useEffect } from 'react';
 import ResultModal from '@/components/modals/ResultModal';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import PantallaDeError from '@/components/ui/PantallaDeError';
 import { ListadoDeTags } from '@/features/tags';
 import { ListadoEventos } from '@/features/eventos';
-import { Sun, Moon, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import HistoriasTimeline from '../historias/HistoriaTimeline';
 import type { PDI } from '@/types';
 
@@ -18,7 +17,6 @@ const PDIPage = () => {
   const { id } = useParams<{ id: string }>();
   const pdiId = id ? parseInt(id) : null;
   const { user, refreshUser } = useUser();
-  const { theme, toggleTheme } = useTheme();
   const [loadingFavorito, setLoadingFavorito] = useState(false);
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -199,14 +197,6 @@ const PDIPage = () => {
         </div>
       </div>
 
-      {/* Dark mode toggle */}
-      <button
-        onClick={toggleTheme}
-        aria-label="Cambiar tema"
-        className="fixed bottom-6 right-6 z-50 p-3 rounded-full shadow-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:scale-110 transition-all duration-300"
-      >
-        {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
-      </button>
 
       {/* Modal historias */}
       {showHistorias && (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sun, Moon, Pencil, Save, X, MapPin, AlertCircle, Camera } from 'lucide-react';
+import { Pencil, Save, X, MapPin, AlertCircle, Camera } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import { ListadoEventosEditable } from '@/features/eventos';
@@ -26,8 +26,6 @@ const EditPDI = () => {
     userLoading,
     puedeEditar,
     isAdmin,
-    theme,
-    toggleTheme,
     allTags,
     usuarios,
     provincias,
@@ -280,13 +278,6 @@ const EditPDI = () => {
         />
       )}
 
-      <button
-        onClick={toggleTheme}
-        aria-label="Cambiar tema"
-        className="fixed bottom-6 right-6 z-50 p-3 rounded-full shadow-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:scale-110 transition-all duration-300"
-      >
-        {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
-      </button>
     </div>
   );
 };

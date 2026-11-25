@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { useApiGet, getPDIById, uploadImage, updatePDI, getImageUrl, API_BASE_URL } from '@/utils/api';
 import { useUser } from '@/features/user';
 import { useAuthAdmin } from '@/features/auth';
-import { useTheme } from '@/context/useTheme';
 import type { Tag, Provincia, PDI, User } from '@/types';
 import type Localidad from '../localidades/Localidad.tsx';
 
@@ -47,7 +46,6 @@ export function useEditPDI() {
 
   const { user, loading: userLoading } = useUser();
   const { isAdmin } = useAuthAdmin();
-  const { theme, toggleTheme } = useTheme();
 
   const { data: allTags } = useApiGet<Tag[]>('/api/tags');
   const { data: usuarios } = useApiGet<NonNullable<User>[]>('/api/usuarios');
@@ -218,8 +216,6 @@ export function useEditPDI() {
     isAdmin,
     puedeEditar,
     cargando: cargando || checkingAccess,
-    theme,
-    toggleTheme,
     allTags,
     usuarios,
     provincias,

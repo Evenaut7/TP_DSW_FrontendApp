@@ -1,8 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Plus, Pencil, Trash2, ArrowLeft, CalendarRange, Sun, Moon, ImageOff } from 'lucide-react';
+import { Plus, Pencil, Trash2, ArrowLeft, CalendarRange, ImageOff } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
-import { useTheme } from '@/context/useTheme';
 import { getImageUrl, useApiGet } from '@/utils/api';
 import { useHistoriaCRUD } from './useHistoriaCRUD';
 import type { Historia, PDI } from '@/types';
@@ -198,7 +197,6 @@ function HistoriaCard({
 export default function HistoriasPage() {
   const { id } = useParams<{ id: string }>();
   const pdiId = Number(id);
-  const { theme, toggleTheme } = useTheme();
 
   const [refreshKey, setRefreshKey] = useState(0);
   const { data: pdi, loading: pdiLoading } = useApiGet<PDI>(`/api/puntosDeInteres/${pdiId}?_=${refreshKey}`);
@@ -300,13 +298,6 @@ export default function HistoriasPage() {
         )}
       </div>
 
-      <button
-        onClick={toggleTheme}
-        className="fixed bottom-6 right-6 z-50 p-3 rounded-full shadow-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:scale-110 transition-all duration-300"
-        title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
-      >
-        {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
-      </button>
     </div>
   );
 }

@@ -7,15 +7,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Inbox,
-  Sun,
-  Moon,
 } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import EventCard from '@/features/eventos/EventCard';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import { getAgendaUsuario, removeEventoFromAgenda } from '@/utils/api';
 import { showSuccess, showValidationError } from '@/utils/notifications';
-import { useTheme } from '@/context/useTheme';
 import type { Evento } from '@/types';
 
 // ==================== HELPERS ====================
@@ -62,7 +59,6 @@ function claveLabel(clave: string): string {
 
 export default function AgendaPage() {
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
 
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [loading, setLoading] = useState(true);
@@ -257,17 +253,6 @@ export default function AgendaPage() {
         )}
       </div>
 
-      {/* Dark mode toggle */}
-      <button
-        onClick={toggleTheme}
-        className="fixed bottom-6 right-6 z-50 p-3 rounded-full shadow-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:scale-110 transition-all duration-300"
-      >
-        {theme === 'dark' ? (
-          <Sun className="w-5 h-5 text-amber-400" />
-        ) : (
-          <Moon className="w-5 h-5" />
-        )}
-      </button>
     </div>
   );
 }

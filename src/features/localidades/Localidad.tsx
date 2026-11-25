@@ -9,8 +9,6 @@ import ListadoDeTags from '@/features/tags/ListadoDeTags';
 import ListadoPDI from '@/features/pdi/ListadoPDI';
 import { useBusquedaPDI } from '@/features/pdi/useBusquedaPDI';
 import ListadoPDISkeleton from '@/features/pdi/ListadoPDISkeleton';
-import { useTheme } from '@/context/useTheme';
-import { Sun, Moon } from 'lucide-react';
 
 interface PDI {
   id: number;
@@ -40,7 +38,6 @@ interface Localidad {
 const Localidad = () => {
   const { id } = useParams<{ id: string }>();
   const localidadId = id ? parseInt(id) : null;
-  const { theme, toggleTheme } = useTheme();
 
   const {
     data: localidad,
@@ -149,17 +146,6 @@ const Localidad = () => {
         </div>
       </div>
 
-      <button
-        onClick={toggleTheme}
-        aria-label="Cambiar tema"
-        className="fixed bottom-6 right-6 z-50 p-3 rounded-full shadow-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:scale-110 transition-all duration-300"
-      >
-        {theme === 'dark' ? (
-          <Sun className="w-5 h-5 text-amber-400" />
-        ) : (
-          <Moon className="w-5 h-5" />
-        )}
-      </button>
     </div>
   );
 };
