@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Sun } from 'lucide-react';
 import '@/styles/homepage.css';
 
 export default function Footer() {
@@ -10,7 +9,6 @@ export default function Footer() {
           {/* Logo y descripción */}
           <div className="space-y-4">
             <div className="logo-discover">
-              <Sun className="w-6 h-6" />
               <span className="logo-discover-text text-slate-900 dark:text-white">
                 Discover
               </span>

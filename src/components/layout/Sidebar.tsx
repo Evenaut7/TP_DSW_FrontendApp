@@ -7,7 +7,6 @@ import {
   Settings,
   CircleUserRound,
   House,
-  Sun,
   Sparkles,
 } from 'lucide-react';
 import { useUser } from '@/features/user';
@@ -41,7 +40,6 @@ export default function Sidebar({ isOpen, onClose, onOpenAuth }: SidebarProps) {
         {/* Header */}
         <div className="sidebar-header">
           <div className="logo-discover">
-            <Sun className="w-6 h-6" />
             <span className="logo-discover-text text-slate-900 dark:text-white">
               Discover
             </span>

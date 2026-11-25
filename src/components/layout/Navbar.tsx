@@ -188,10 +188,10 @@ const Navbar = () => {
           <div className="flex items-center justify-between w-full">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+              className="navLogo p-2 bg-transparent border-0 cursor-pointer"
               aria-label="Abrir menú"
             >
-              <Menu className="w-6 h-6 text-white" />
+              <Menu className="w-6 h-6" />
             </button>
             <div className="flex items-center gap-2">
               <ThemeToggle iconClassName="w-5 h-5" />
