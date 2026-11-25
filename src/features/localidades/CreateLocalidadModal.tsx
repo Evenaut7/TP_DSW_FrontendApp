@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { X, Check, MapPin, Loader2 } from 'lucide-react';
 import { z } from 'zod';
 import { uploadImage, createLocalidad } from '@/utils/api';
 import { showSuccess, showValidationError } from '@/utils/notifications';
+import { translateApiError } from '@/utils/errors';
+import { searchLocalidadCandidates, type GeoCandidate } from '@/utils/geocoding';
+import MapSelector from '@/components/map/MapSelector';
 
 // ==================== SCHEMA ZOD (espejo del backend) ====================
 
@@ -19,17 +22,16 @@ const localidadFormSchema = z.object({
     .max(1024, 'La descripción no puede superar los 1024 caracteres')
     .optional(),
 
+  // Required, like in the backend schema: a localidad without coordinates cannot be shown on the map.
   lat: z
-    .number({ message: 'La latitud es inválida' })
+    .number({ message: 'Elegí la ubicación de la localidad' })
     .min(-90, 'Latitud mínima: -90')
-    .max(90, 'Latitud máxima: 90')
-    .optional(),
+    .max(90, 'Latitud máxima: 90'),
 
   lng: z
-    .number({ message: 'La longitud es inválida' })
+    .number({ message: 'Elegí la ubicación de la localidad' })
     .min(-180, 'Longitud mínima: -180')
-    .max(180, 'Longitud máxima: 180')
-    .optional(),
+    .max(180, 'Longitud máxima: 180'),
 
   imagen: z
     .instanceof(File)
@@ -82,6 +84,11 @@ const CreateLocalidadModal: React.FC<Props> = ({
   const [lng, setLng] = useState<number | undefined>(undefined);
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoError, setGeoError] = useState('');
+  const [candidates, setCandidates] = useState<GeoCandidate[]>([]);
+  const [selectedCandidateId, setSelectedCandidateId] = useState<number | null>(null);
+  const [showMap, setShowMap] = useState(false);
+  // Only the latest search may update the state (the user can blur the field several times).
+  const searchRequest = useRef(0);
   const [errors, setErrors] = useState<FormErrors>({});
   const [loading, setLoading] = useState(false);
 
@@ -92,6 +99,9 @@ const CreateLocalidadModal: React.FC<Props> = ({
     setLat(undefined);
     setLng(undefined);
     setGeoError('');
+    setCandidates([]);
+    setSelectedCandidateId(null);
+    setShowMap(false);
     setErrors({});
   };
 
@@ -101,43 +111,62 @@ const CreateLocalidadModal: React.FC<Props> = ({
   };
 
   // ==================== GEOCODING ====================
-  // Busca "Nombre de localidad, Nombre de provincia, Argentina"
-  // para que Nominatim no confunda con calles o localidades homónimas de otra provincia
+  // Structured search (city + province): the province really filters the results.
+  // If several places match, the user picks one; if none match, the map is offered.
+
+  const selectCandidate = (c: GeoCandidate) => {
+    setLat(c.lat);
+    setLng(c.lng);
+    setSelectedCandidateId(c.id);
+    setErrors((prev) => ({ ...prev, lat: undefined, lng: undefined }));
+  };
+
+  const clearLocation = () => {
+    setLat(undefined);
+    setLng(undefined);
+    setSelectedCandidateId(null);
+  };
 
   const fetchCoords = async (localidadNombre: string) => {
     if (!localidadNombre.trim()) return;
 
+    const requestId = ++searchRequest.current;
     setGeoLoading(true);
     setGeoError('');
 
-    const query = `${localidadNombre.trim()}, ${provinciaNombre}, Argentina`;
-
     try {
-      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-        query,
-      )}&format=json&limit=1&countrycodes=ar`;
+      const found = await searchLocalidadCandidates(localidadNombre, provinciaNombre);
+      if (requestId !== searchRequest.current) return;
 
-      const res = await fetch(url, { headers: { 'Accept-Language': 'es' } });
-      const results = await res.json();
-
-      if (!results.length) {
-        setGeoError(
-          'No se encontró la ubicación. Las coordenadas quedarán vacías.',
-        );
-        setLat(undefined);
-        setLng(undefined);
-        return;
+      setCandidates(found);
+      if (found.length === 0) {
+        clearLocation();
+        setGeoError(`No encontramos "${localidadNombre.trim()}" en ${provinciaNombre}. Elegí la ubicación en el mapa.`);
+        setShowMap(true);
+      } else if (found.length === 1) {
+        selectCandidate(found[0]);
+      } else {
+        clearLocation();
       }
-
-      const { lat: resLat, lon: resLng } = results[0];
-      setLat(parseFloat(parseFloat(resLat).toFixed(6)));
-      setLng(parseFloat(parseFloat(resLng).toFixed(6)));
-      setErrors((prev) => ({ ...prev, lat: undefined, lng: undefined }));
     } catch {
-      setGeoError('Error al consultar la ubicación.');
+      if (requestId !== searchRequest.current) return;
+      setGeoError('No se pudo consultar la ubicación. Elegila en el mapa.');
+      setShowMap(true);
     } finally {
-      setGeoLoading(false);
+      if (requestId === searchRequest.current) setGeoLoading(false);
     }
+  };
+
+  // Called by the map (click or drag): the picked point replaces any list selection.
+  const handleMapLat = (value: number) => {
+    setLat(parseFloat(value.toFixed(6)));
+    setSelectedCandidateId(null);
+    setErrors((prev) => ({ ...prev, lat: undefined }));
+  };
+  const handleMapLng = (value: number) => {
+    setLng(parseFloat(value.toFixed(6)));
+    setSelectedCandidateId(null);
+    setErrors((prev) => ({ ...prev, lng: undefined }));
   };
 
   // ==================== IMAGEN ====================
@@ -189,6 +218,8 @@ const CreateLocalidadModal: React.FC<Props> = ({
       showValidationError('Revisá los campos marcados en rojo');
       return;
     }
+    // validate() guarantees both coordinates; this narrows the types for the payload.
+    if (lat === undefined || lng === undefined) return;
 
     setLoading(true);
     try {
@@ -206,14 +237,20 @@ const CreateLocalidadModal: React.FC<Props> = ({
       const result = await createLocalidad({
         nombre: nombre.trim(),
         ...(descripcion.trim() && { descripcion: descripcion.trim() }),
-        ...(lat !== undefined && { lat }),
-        ...(lng !== undefined && { lng }),
+        lat,
+        lng,
         ...(imagenFilename && { imagen: imagenFilename }),
         provincia: provinciaId,
       });
 
       if (!result.success) {
-        throw new Error(result.error || 'Error al crear la localidad');
+        showValidationError(
+          translateApiError(result.error, {
+            fallback: 'Error al crear la localidad',
+            details: result.details,
+          }),
+        );
+        return;
       }
 
       showSuccess('Localidad creada correctamente');
@@ -329,15 +366,40 @@ const CreateLocalidadModal: React.FC<Props> = ({
             )}
           </div>
 
-          {/* Coordenadas — solo lectura */}
+          {/* Ubicación */}
           <div>
             <label className={labelCls}>
               <MapPin className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
-              Coordenadas
-              <span className="font-normal ml-1 text-slate-400">
-                (se obtienen automáticamente)
-              </span>
+              Ubicación <span className="text-red-400">*</span>
             </label>
+
+            {candidates.length > 1 && (
+              <div className="mb-3 space-y-1.5" role="radiogroup" aria-label="Resultados de la búsqueda">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Encontramos varias coincidencias. Elegí la correcta:
+                </p>
+                {candidates.map((c) => (
+                  <label
+                    key={c.id}
+                    className={`flex items-start gap-2 px-3 py-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+                      selectedCandidateId === c.id
+                        ? 'border-primary bg-primary/5 text-slate-800 dark:text-slate-100'
+                        : 'border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="localidad-candidate"
+                      checked={selectedCandidateId === c.id}
+                      onChange={() => selectCandidate(c)}
+                      className="mt-0.5"
+                    />
+                    <span>{c.label}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-3">
               <input
                 readOnly
@@ -352,10 +414,38 @@ const CreateLocalidadModal: React.FC<Props> = ({
                 className={`${inputCls(!!errors.lng)} bg-slate-50 dark:bg-slate-700/50 cursor-not-allowed text-slate-500 dark:text-slate-400`}
               />
             </div>
+            {(errors.lat || errors.lng) && (
+              <p className="mt-1 text-xs text-red-500 dark:text-red-400">
+                {errors.lat ?? errors.lng}
+              </p>
+            )}
             {coordsFound && (
               <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-xs font-medium">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                Ubicación encontrada: {lat}, {lng}
+                Ubicación seleccionada: {lat}, {lng}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowMap((v) => !v)}
+              className="mt-3 text-xs font-semibold text-primary hover:underline"
+            >
+              {showMap ? 'Ocultar mapa' : 'Elegir ubicación en el mapa'}
+            </button>
+            {showMap && (
+              <div className="relative isolate z-0 mt-2 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600">
+                <MapSelector
+                  latitud={lat}
+                  longitud={lng}
+                  setLatitud={handleMapLat}
+                  setLongitud={handleMapLng}
+                  setManualOverride={() => {}}
+                  zoomLevel={12}
+                />
+                <p className="px-3 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50">
+                  Hacé clic en el mapa o arrastrá el marcador para ajustar el punto.
+                </p>
               </div>
             )}
           </div>
