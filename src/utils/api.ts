@@ -28,6 +28,8 @@ type ApiResponse<T = unknown> = {
   data?: T;
   message?: string;
   error?: string;
+  /** Technical detail sent by the backend next to `message` (e.g. the raw DB error). Not for display. */
+  details?: string;
 };
 
 // ==================== REFRESH TOKEN ====================
@@ -132,6 +134,8 @@ async function apiFetch<T = unknown>(endpoint: string, options: FetchOptions = {
       return {
         success: false,
         error: errorMessage,
+        // `message` wins as the display text; keep the backend's `error` so callers can still classify DB errors.
+        details: typeof data?.error === 'string' ? data.error : undefined,
       };
     }
 

@@ -15,6 +15,8 @@ interface TranslateApiErrorOptions {
   fallback?: string;
   /** What blocks a delete, e.g. "localidades asociadas". Used when a foreign key rejects the delete. */
   dependents?: string;
+  /** Technical detail from the API (e.g. the raw DB error). Only used to classify the error, never shown. */
+  details?: string | null;
 }
 
 /**
@@ -24,15 +26,16 @@ interface TranslateApiErrorOptions {
  */
 export function translateApiError(
   raw: string | null | undefined,
-  { fallback = 'Ocurrió un error inesperado. Intentá nuevamente.', dependents }: TranslateApiErrorOptions = {},
+  { fallback = 'Ocurrió un error inesperado. Intentá nuevamente.', dependents, details }: TranslateApiErrorOptions = {},
 ): string {
   if (!raw) return fallback;
-  if (FOREIGN_KEY_PATTERN.test(raw)) {
+  const haystack = details ? `${raw} ${details}` : raw;
+  if (FOREIGN_KEY_PATTERN.test(haystack)) {
     return dependents
       ? `No se puede eliminar porque tiene ${dependents}. Eliminá o reasigná esos elementos primero.`
       : 'No se puede completar la operación porque hay datos relacionados.';
   }
-  if (DUPLICATE_PATTERN.test(raw)) return 'Ya existe un registro con esos datos.';
+  if (DUPLICATE_PATTERN.test(haystack)) return 'Ya existe un registro con esos datos.';
   if (RAW_SQL_PATTERN.test(raw)) return fallback;
   return raw;
 }

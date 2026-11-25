@@ -5,6 +5,8 @@ import CreateLocalidadModal from '@/features/localidades/CreateLocalidadModal';
 import { getProvinciaById, deleteLocalidad, getImageUrl } from '@/utils/api';
 import type { Localidad } from '@/types';
 import { useConfirm } from '@/context/useConfirm';
+import { showValidationError } from '@/utils/notifications';
+import { translateApiError } from '@/utils/errors';
 
 interface Props {
   show: boolean;
@@ -57,9 +59,18 @@ const ListadoLocalidadesModal: React.FC<Props> = ({
       const response = await deleteLocalidad(id);
       if (response.success) {
         setLocalidades((prev) => prev.filter((loc) => loc.id !== id));
+      } else {
+        showValidationError(
+          translateApiError(response.error, {
+            fallback: 'No se pudo eliminar la localidad',
+            details: response.details,
+            dependents: 'puntos de interés asociados',
+          })
+        );
       }
     } catch (error) {
       console.error('Error al eliminar la localidad:', error);
+      showValidationError('No se pudo eliminar la localidad');
     }
   };
 

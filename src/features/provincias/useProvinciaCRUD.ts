@@ -20,7 +20,7 @@ export function useProvinciaCRUD() {
     if (response.success && response.data) {
       setProvincias(response.data as Provincia[]);
     } else {
-      showValidationError(translateApiError(response.error, { fallback: 'Error al cargar provincias' }));
+      showValidationError(translateApiError(response.error, { fallback: 'Error al cargar provincias', details: response.details }));
     }
   };
 
@@ -51,7 +51,7 @@ export function useProvinciaCRUD() {
       setEditNombre('');
       fetchProvincias();
     } else {
-      showValidationError(translateApiError(response.error, { fallback: 'Error al actualizar la provincia' }));
+      showValidationError(translateApiError(response.error, { fallback: 'Error al actualizar la provincia', details: response.details }));
     }
   };
 
@@ -74,6 +74,7 @@ export function useProvinciaCRUD() {
         translateApiError(response.error, {
           fallback: 'No se pudo eliminar la provincia.',
           dependents: 'localidades asociadas',
+          details: response.details,
         }),
       );
     }
@@ -92,7 +93,7 @@ export function useProvinciaCRUD() {
       setAddingNew(false);
       fetchProvincias();
     } else {
-      showValidationError(translateApiError(response.error, { fallback: 'Error al agregar la provincia' }));
+      showValidationError(translateApiError(response.error, { fallback: 'Error al agregar la provincia', details: response.details }));
     }
   };
 
