@@ -82,10 +82,12 @@ function CRUDProvincia() {
 
         {/* Tabla */}
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-          <table className="w-full text-sm">
+          {/* The ID column is dropped first on small screens; below ~430px the table scrolls horizontally. */}
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[400px] text-sm">
             <thead>
               <tr className="border-b border-slate-100 dark:border-slate-700">
-                <th className="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500 w-16">
+                <th className="hidden sm:table-cell text-left px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500 w-16">
                   ID
                 </th>
                 <th className="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
@@ -102,7 +104,7 @@ function CRUDProvincia() {
                   key={prov.id}
                   className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
                 >
-                  <td className="px-6 py-4 text-slate-400 dark:text-slate-500 font-mono text-xs">
+                  <td className="hidden sm:table-cell px-6 py-4 text-slate-400 dark:text-slate-500 font-mono text-xs">
                     {prov.id}
                   </td>
                   <td className="px-6 py-4 text-slate-800 dark:text-slate-100 font-medium">
@@ -120,8 +122,8 @@ function CRUDProvincia() {
                       prov.nombre
                     )}
                   </td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center justify-end gap-2">
+                  <td className="px-4 sm:px-6 py-4">
+                    <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                       {editingId === prov.id ? (
                         <>
                           <button
@@ -213,6 +215,7 @@ function CRUDProvincia() {
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
       </div>
 

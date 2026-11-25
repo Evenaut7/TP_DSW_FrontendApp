@@ -35,7 +35,7 @@ export function showNetworkError(message: string, statusCode?: number) {
 export function showValidationError(message: string) {
   toast.error(message, {
     ...toastConfig,
-    icon: '⚠️',
+    icon: null, // text only: no emoji and no default icon
     style: {
       background: '#ef4444',
       color: '#fff',
@@ -48,7 +48,7 @@ export function showValidationError(message: string) {
 export function showAuthError(message: string) {
   toast.error(message, {
     ...toastConfig,
-    icon: '🔒',
+    icon: null, // text only: no emoji and no default icon
     style: {
       background: '#dc2626',
       color: '#fff',
@@ -62,7 +62,7 @@ export function showSuccess(message: string) {
   toast.success(message, {
     duration: TOAST_DURATION,
     position: 'top-center' as const,
-    icon: '✅',
+    icon: null, // text only: no emoji and no default icon
     style: {
       background: '#10b981',
       color: '#fff',
