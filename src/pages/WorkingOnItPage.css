@@ -93,3 +93,13 @@
         font-size: 1rem;
     }
 }
+
+/* Dark theme */
+.dark .working-on-it-content {
+    background-color: #1e293b;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.dark .working-on-it-message {
+    color: #cbd5e1;
+}

@@ -91,3 +91,9 @@
 .favoritos-grid .card-text {
     flex-grow: 1;
 }
+
+/* Dark theme */
+.dark .favoritos-container {
+    background-color: #1e293b;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}

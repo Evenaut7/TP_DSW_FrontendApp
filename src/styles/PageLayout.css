@@ -26,6 +26,16 @@
     padding: 20px 0;
 }
 
+/* Dark theme: same pattern in navy, shared by every page that uses it */
+.dark .page-background,
+.dark .page-background-padded,
+.dark .background,
+.dark .favoritos-background,
+.dark .not-found-background,
+.dark .working-on-it-background {
+    background-image: url("../assets/pdi/fondo2-dark.png");
+}
+
 /* ==================== CONTAINERS ==================== */
 .page-container {
     min-height: calc(100vh - 80px);

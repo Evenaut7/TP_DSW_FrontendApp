@@ -93,3 +93,12 @@
     }
 }
 
+/* Dark theme */
+.dark .not-found-content {
+    background-color: #1e293b;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.dark .not-found-message {
+    color: #cbd5e1;
+}

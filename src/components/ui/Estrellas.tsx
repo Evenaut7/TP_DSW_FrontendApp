@@ -22,7 +22,7 @@ const StarRating: React.FC<StarRatingProps> = ({ rating, reviews, max = 5 }) => 
           />
         ))}
       </div>
-      <span className="text-base text-gray-700">
+      <span className="text-base text-gray-700 dark:text-slate-300">
         ({reviews} reseña{reviews !== 1 ? "s" : ""})
       </span>
     </div>

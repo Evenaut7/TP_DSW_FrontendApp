@@ -76,14 +76,14 @@ export default function CityGrid() {
         <div className="flex gap-4">
           <button 
             onClick={handlePrevious}
-            className="p-3 md:p-4 rounded-full border border-slate-200 dark:border-slate-800 hover:border-primary transition-all group"
+            className="p-3 md:p-4 rounded-full border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary transition-all group"
             aria-label="Anterior"
           >
             <span className="material-symbols-outlined group-hover:text-primary text-lg md:text-xl">west</span>
           </button>
           <button 
             onClick={handleNext}
-            className="p-3 md:p-4 rounded-full border border-slate-200 dark:border-slate-800 hover:border-primary transition-all group"
+            className="p-3 md:p-4 rounded-full border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-primary transition-all group"
             aria-label="Siguiente"
           >
             <span className="material-symbols-outlined group-hover:text-primary text-lg md:text-xl">east</span>
