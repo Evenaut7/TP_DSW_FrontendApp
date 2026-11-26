@@ -58,7 +58,8 @@ function PerfilPage() {
         const result = await updateUser(user.id, {
             nombre,
             gmail,
-            cuit,
+            // CUIT is optional, but the backend rejects an empty string.
+            cuit: cuit.trim() || undefined,
             localidad: localidadId === 0 ? undefined : localidadId,
         });
 

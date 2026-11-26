@@ -1,7 +1,11 @@
+import { z } from 'zod';
 import type { User, UpdateUserData } from '@/types';
 import * as api from './api';
 
 export type { User, UpdateUserData };
+
+// Same email rule the backend applies in usuario.schema, so both sides accept the same addresses.
+const emailSchema = z.email();
 
 // Obtiene el usuario actualmente autenticado.
 // Usuario actual o null si no está autenticado
@@ -28,11 +32,8 @@ export async function login(gmail: string, password: string): Promise<{ success:
 
 export async function updateUser(userId: number, data: UpdateUserData): Promise<{ success: boolean; error?: string }> {
     // Validar email
-    if (data.gmail) {
-        const emailRegex = /^[^\s@]+@[^\s@].com$/;
-        if (!emailRegex.test(data.gmail)) {
-            return { success: false, error: 'El email debe tener formato válido y terminar en mail.com' };
-        }
+    if (data.gmail && !emailSchema.safeParse(data.gmail).success) {
+        return { success: false, error: 'El email no tiene un formato válido' };
     }
 
     const response = await api.updateUser(userId, data);
