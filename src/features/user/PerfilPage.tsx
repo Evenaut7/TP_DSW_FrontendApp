@@ -4,7 +4,7 @@ import { useUser } from '@/features/user';
 import { useProvinciasLocalidades } from '@/features/localidades';
 import { updateUser } from '@/utils/session';
 import Navbar from '@/components/layout/Navbar';
-import ConfirmModal from '@/components/modals/ConfirmModal';
+import { useConfirm } from '@/context/useConfirm';
 import ResultModal from '@/components/modals/ResultModal';
 import RedirectModal from '@/components/modals/RedirectModal';
 import InputLabel from '@/components/ui/InputLabel';
@@ -12,6 +12,7 @@ import './PerfilPage.css';
 
 function PerfilPage() {
     const { user, refreshUser } = useUser();
+    const confirm = useConfirm();
     const { provincias, getLocalidadesByProvincia, loading: loadingUbicaciones } = useProvinciasLocalidades();
     
     const [nombre, setNombre] = useState('');
@@ -20,7 +21,6 @@ function PerfilPage() {
     const [provinciaId, setProvinciaId] = useState<number>(0);
     const [localidadId, setLocalidadId] = useState<number>(0);
     
-    const [showConfirm, setShowConfirm] = useState(false);
     const [showResult, setShowResult] = useState(false);
     const [resultSuccess, setResultSuccess] = useState(false);
     const [resultMessage, setResultMessage] = useState('');
@@ -44,13 +44,7 @@ function PerfilPage() {
         }
     }, [user, loadingUbicaciones]);
 
-    const handleSubmit = (e: FormEvent) => {
-        e.preventDefault();
-        setShowConfirm(true);
-    };
-
-    const handleConfirmSave = async () => {
-        setShowConfirm(false);
+    const saveProfile = async () => {
         setSaving(true);
 
         if (!user?.id) {
@@ -80,6 +74,15 @@ function PerfilPage() {
         }
 
         setShowResult(true);
+    };
+
+    const handleSubmit = async (e: FormEvent) => {
+        e.preventDefault();
+        const confirmed = await confirm({
+            title: 'Confirmar cambios',
+            message: '¿Estás seguro de que deseas guardar los cambios en tu perfil?',
+        });
+        if (confirmed) await saveProfile();
     };
 
     const handleProvinciaChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -188,12 +191,6 @@ function PerfilPage() {
                     </form>
                 </div>
             </div>
-
-            <ConfirmModal
-                show={showConfirm}
-                onConfirm={handleConfirmSave}
-                onCancel={() => setShowConfirm(false)}
-            />
 
             <ResultModal
                 show={showResult}
