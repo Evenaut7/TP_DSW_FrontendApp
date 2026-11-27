@@ -18,6 +18,22 @@ interface PDI {
   };
 }
 
+// OpenStreetMap raster tiles: the same source MapSelector uses, with no API key to configure.
+const OSM_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    },
+  },
+  layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+};
+
 function Modal({
   type,
   message,
@@ -78,12 +94,11 @@ export default function MapPage() {
   useEffect(() => {
     if (map.current) return;
 
-    const apiKey = import.meta.env.VITE_MAPTILER_KEY;
-    if (!apiKey || !mapContainer.current) return;
+    if (!mapContainer.current) return;
 
     map.current = new maplibregl.Map({
       container: mapContainer.current,
-      style: `https://api.maptiler.com/maps/streets-v2/style.json?key=${apiKey}`,
+      style: OSM_STYLE,
       center: [-63.51, -37.53],
       zoom: 0,
     });
