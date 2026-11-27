@@ -32,15 +32,15 @@ const PantallaDeError: React.FC<Props> = ({ mensaje, error }) => {
     return (
         <>
             <Navbar />
-            <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
-                <div className="flex flex-col items-center gap-4 bg-white/90 backdrop-blur-sm border border-red-200 rounded-2xl shadow-xl px-12 py-10 max-w-md w-full mx-4">
-                    <div className="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center">
+            <div className="page-background flex flex-col items-center justify-center">
+                <div className="flex flex-col items-center gap-4 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm border border-red-200 dark:border-red-900 rounded-2xl shadow-xl px-12 py-10 max-w-md w-full mx-4">
+                    <div className="w-14 h-14 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
                         <span className="text-2xl">⚠️</span>
                     </div>
-                    <h2 className="text-gray-800 font-semibold text-xl">{mensaje}</h2>
-                    <div className="w-full bg-red-50 border border-red-100 rounded-lg px-4 py-3 flex flex-col gap-1">
-                        <span className="text-red-600 font-medium text-sm">{titulo}</span>
-                        <span className="text-gray-500 text-sm">{descripcion}</span>
+                    <h2 className="text-gray-800 dark:text-slate-100 font-semibold text-xl">{mensaje}</h2>
+                    <div className="w-full bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900 rounded-lg px-4 py-3 flex flex-col gap-1">
+                        <span className="text-red-600 dark:text-red-400 font-medium text-sm">{titulo}</span>
+                        <span className="text-gray-500 dark:text-slate-400 text-sm">{descripcion}</span>
                     </div>
                     <button
                         onClick={() => window.location.reload()}

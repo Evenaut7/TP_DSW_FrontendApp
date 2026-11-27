@@ -1,58 +1,50 @@
 import { useUser } from '@/features/user';
 import Navbar from '@/components/layout/Navbar';
-import RedirectModal from '@/components/modals/RedirectModal';
+import RedirectScreen from '@/components/layout/RedirectScreen';
+import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
+import PageHeader from '@/components/ui/PageHeader';
 import { ListadoPDI } from '@/features/pdi';
 import type { PDI } from '@/types';
-import './FavoritosPage.css';
 
 function FavoritosPage() {
-    const { user } = useUser();
+    const { user, loading } = useUser();
 
     // Obtener favoritos directamente del usuario (ya son objetos PDI completos)
     const favoritosPDIs: PDI[] = user?.favoritos || [];
 
+    if (loading) return <PantallaDeCarga mensaje="tus favoritos" />;
+
     // Si no hay usuario, mostrar modal de redirección
     if (!user) {
-        return (
-            <>
-                <div className="favoritos-background">
-                    <Navbar />
-                    <RedirectModal show={true} />
-                </div>
-            </>
-        );
+        return <RedirectScreen message="Debes iniciar sesión para ver tus favoritos" />;
     }
 
     // Si no hay favoritos, mostrar modal personalizado
     if (favoritosPDIs.length === 0) {
         return (
-            <>
-                <div className="favoritos-background">
-                    <Navbar />
-                    <RedirectModal
-                        show={true}
-                        title="Sin Favoritos"
-                        message="Todavía no tienes ningún punto de interés favorito!"
-                        buttonText="Explorar localidades"
-                        redirectTo="/"
-                    />
-                </div>
-            </>
+            <RedirectScreen
+                title="Sin Favoritos"
+                message="Todavía no tienes ningún punto de interés favorito!"
+                buttonText="Explorar localidades"
+                redirectTo="/"
+            />
         );
     }
 
+    const cantidad = favoritosPDIs.length;
+    const plural = cantidad !== 1 ? 's' : '';
+
     return (
-        <>
-            <div className="page-background page-with-navbar-padding">
-                <Navbar />
-                <div className="favoritos-container">
-                    <h2 className="favoritos-title">Favoritos</h2>
-                    <div className="favoritos-grid">
-                        <ListadoPDI pdis={favoritosPDIs} />
-                    </div>
-                </div>
+        <div className="page-background">
+            <Navbar />
+            <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
+                <PageHeader
+                    title="Favoritos"
+                    summary={`${cantidad} punto${plural} de interés guardado${plural}`}
+                />
+                <ListadoPDI pdis={favoritosPDIs} />
             </div>
-        </>
+        </div>
     );
 }
 

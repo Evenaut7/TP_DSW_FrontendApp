@@ -6,11 +6,13 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
-  Inbox,
 } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import EventCard from '@/features/eventos/EventCard';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
+import PantallaDeError from '@/components/ui/PantallaDeError';
+import RedirectScreen from '@/components/layout/RedirectScreen';
+import { useUser } from '@/features/user';
 import { getAgendaUsuario, removeEventoFromAgenda } from '@/utils/api';
 import { showSuccess, showValidationError } from '@/utils/notifications';
 import type { Evento } from '@/types';
@@ -59,9 +61,11 @@ function claveLabel(clave: string): string {
 
 export default function AgendaPage() {
   const navigate = useNavigate();
+  const { user, loading: loadingUser } = useUser();
 
   const [eventos, setEventos] = useState<Evento[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   // índice dentro de `claves` — navegamos por índice, no por string
   const [indiceMes, setIndiceMes] = useState(0);
   const [quitando, setQuitando] = useState<number | null>(null);
@@ -69,8 +73,11 @@ export default function AgendaPage() {
   const fetchAgenda = useCallback(async () => {
     setLoading(true);
     const res = await getAgendaUsuario();
-    if (res.success && res.data) {
-      setEventos(res.data as Evento[]);
+    if (res.success) {
+      setEventos((res.data as Evento[] | undefined) ?? []);
+      setError(null);
+    } else {
+      setError(res.error || 'Error al cargar la agenda');
     }
     setLoading(false);
   }, []);
@@ -123,10 +130,27 @@ export default function AgendaPage() {
 
   // ==================== RENDER ====================
 
-  if (loading) return <PantallaDeCarga />;
+  if (loadingUser || loading) return <PantallaDeCarga mensaje="tu agenda" />;
+
+  if (!user) {
+    return <RedirectScreen message="Debes iniciar sesión para ver tu agenda" />;
+  }
+
+  // A failed request must not look like an empty agenda.
+  if (error) return <PantallaDeError mensaje="Error al cargar tu agenda" error={error} />;
+
+  if (eventos.length === 0) {
+    return (
+      <RedirectScreen
+        title="Agenda vacía"
+        message="¡Todavía no tienes ningún evento en tu agenda!"
+        buttonText="Explorar localidades"
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-slate-200 dark:bg-slate-900">
+    <div className="page-background">
       <Navbar />
 
       <div className="max-w-3xl mx-auto px-4 pt-32 pb-20 space-y-6">
@@ -138,119 +162,92 @@ export default function AgendaPage() {
               Mi agenda
             </h1>
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-500 pl-10">
-            {eventos.length === 0
-              ? 'No tenés eventos guardados'
-              : `${eventos.length} evento${eventos.length !== 1 ? 's' : ''} guardado${eventos.length !== 1 ? 's' : ''}`}
+          <p className="text-sm text-slate-500 dark:text-slate-400 pl-10">
+            {`${eventos.length} evento${eventos.length !== 1 ? 's' : ''} guardado${eventos.length !== 1 ? 's' : ''}`}
           </p>
         </div>
 
-        {eventos.length === 0 ? (
-          /* Estado vacío */
-          <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-            <div className="w-16 h-16 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center shadow-sm">
-              <Inbox className="w-8 h-8 text-slate-300 dark:text-slate-600" />
-            </div>
-            <div>
-              <p className="font-semibold text-slate-500 dark:text-slate-400">
-                Tu agenda está vacía
-              </p>
-              <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
-                Explorá los puntos de interés y guardá eventos que te interesen.
-              </p>
-            </div>
+        {/* Navegador de meses */}
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+          {/* Header del navegador */}
+          <div className="bg-slate-100 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 px-4 py-3 flex items-center justify-between gap-4">
             <button
-              onClick={() => navigate('/')}
-              className="mt-2 px-5 py-2.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-accent transition-colors"
+              onClick={() => setIndiceMes((i) => i - 1)}
+              disabled={!puedeIrAtras}
+              className="p-2 rounded-full hover:bg-white dark:hover:bg-slate-600 text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
-              Explorar
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+
+            <div className="flex flex-col items-center gap-1.5">
+              <span className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-wide">
+                {claveActiva ? claveLabel(claveActiva) : '—'}
+              </span>
+              {/* Dots — uno por cada mes con eventos */}
+              {claves.length > 1 && (
+                <div className="flex items-center gap-1">
+                  {claves.map((clave, i) => (
+                    <button
+                      key={clave}
+                      onClick={() => setIndiceMes(i)}
+                      title={claveLabel(clave)}
+                      className={`h-1.5 rounded-full transition-all duration-200 ${
+                        i === indiceSeguro
+                          ? 'bg-primary w-4'
+                          : 'bg-slate-300 dark:bg-slate-600 w-1.5 hover:bg-primary/50'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={() => setIndiceMes((i) => i + 1)}
+              disabled={!puedeIrAdelante}
+              className="p-2 rounded-full hover:bg-white dark:hover:bg-slate-600 text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronRight className="w-5 h-5" />
             </button>
           </div>
-        ) : (
-          <>
-            {/* Navegador de meses */}
-            <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-              {/* Header del navegador */}
-              <div className="bg-slate-100 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 px-4 py-3 flex items-center justify-between gap-4">
-                <button
-                  onClick={() => setIndiceMes((i) => i - 1)}
-                  disabled={!puedeIrAtras}
-                  className="p-2 rounded-full hover:bg-white dark:hover:bg-slate-600 text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
 
-                <div className="flex flex-col items-center gap-1.5">
-                  <span className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-wide">
-                    {claveActiva ? claveLabel(claveActiva) : '—'}
-                  </span>
-                  {/* Dots — uno por cada mes con eventos */}
-                  {claves.length > 1 && (
-                    <div className="flex items-center gap-1">
-                      {claves.map((clave, i) => (
-                        <button
-                          key={clave}
-                          onClick={() => setIndiceMes(i)}
-                          title={claveLabel(clave)}
-                          className={`h-1.5 rounded-full transition-all duration-200 ${
-                            i === indiceSeguro
-                              ? 'bg-primary w-4'
-                              : 'bg-slate-300 dark:bg-slate-600 w-1.5 hover:bg-primary/50'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
+          {/* Contador eventos del mes */}
+          <div className="px-5 py-2.5">
+            <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              {eventosMesActivo.length} evento
+              {eventosMesActivo.length !== 1 ? 's' : ''}
+            </span>
+          </div>
+        </div>
 
+        {/* Lista de eventos */}
+        <div className="space-y-4">
+          {eventosMesActivo.map((evento) => (
+            <EventCard key={evento.id} evento={evento}>
+              <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-600 w-full">
+                {evento.puntoDeInteres && (
+                  <button
+                    onClick={() => handleVerPDI(evento)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:border-primary hover:text-primary dark:hover:text-primary transition-colors"
+                  >
+                    <MapPin className="w-3.5 h-3.5" />
+                    Ver lugar
+                  </button>
+                )}
                 <button
-                  onClick={() => setIndiceMes((i) => i + 1)}
-                  disabled={!puedeIrAdelante}
-                  className="p-2 rounded-full hover:bg-white dark:hover:bg-slate-600 text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  onClick={() => handleQuitarDeAgenda(evento.id!)}
+                  disabled={quitando === evento.id}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:border-red-300 hover:text-red-500 dark:hover:text-red-400 transition-colors disabled:opacity-50 ml-auto"
                 >
-                  <ChevronRight className="w-5 h-5" />
+                  <Trash2 className="w-3.5 h-3.5" />
+                  {quitando === evento.id
+                    ? 'Quitando...'
+                    : 'Quitar de agenda'}
                 </button>
               </div>
-
-              {/* Contador eventos del mes */}
-              <div className="px-5 py-2.5">
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                  {eventosMesActivo.length} evento
-                  {eventosMesActivo.length !== 1 ? 's' : ''}
-                </span>
-              </div>
-            </div>
-
-            {/* Lista de eventos */}
-            <div className="space-y-4">
-              {eventosMesActivo.map((evento) => (
-                <EventCard key={evento.id} evento={evento}>
-                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-600 w-full">
-                    {evento.puntoDeInteres && (
-                      <button
-                        onClick={() => handleVerPDI(evento)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:border-primary hover:text-primary dark:hover:text-primary transition-colors"
-                      >
-                        <MapPin className="w-3.5 h-3.5" />
-                        Ver lugar
-                      </button>
-                    )}
-                    <button
-                      onClick={() => handleQuitarDeAgenda(evento.id!)}
-                      disabled={quitando === evento.id}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:border-red-300 hover:text-red-500 dark:hover:text-red-400 transition-colors disabled:opacity-50 ml-auto"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      {quitando === evento.id
-                        ? 'Quitando...'
-                        : 'Quitar de agenda'}
-                    </button>
-                  </div>
-                </EventCard>
-              ))}
-            </div>
-          </>
-        )}
+            </EventCard>
+          ))}
+        </div>
       </div>
 
     </div>
