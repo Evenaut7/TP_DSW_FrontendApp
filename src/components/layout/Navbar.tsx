@@ -3,6 +3,7 @@ import '@/styles/Navbar.css';
 import { useState, useEffect, useRef } from 'react';
 import { useUser } from '@/features/user';
 import { useAuthAdmin } from '@/features/auth';
+import { ADMIN_LINKS } from './adminLinks';
 import AuthModal from '@/features/auth/AuthModal';
 import RegisterModal from '@/features/auth/RegisterModal';
 import WelcomeModal from '@/features/auth/WelcomeModal';
@@ -144,11 +145,11 @@ const Navbar = () => {
                   label="Gestión"
                   icon={<Settings className="w-4 h-4" />}
                 >
-                  <DropdownLink to="/provincias">
-                    Gestión provincias
-                  </DropdownLink>
-                  <DropdownLink to="/tags">Gestión tags</DropdownLink>
-                  <DropdownLink to="/usuarios">Gestión Usuarios</DropdownLink>
+                  {ADMIN_LINKS.map(({ to, label }) => (
+                    <DropdownLink key={to} to={to}>
+                      {label}
+                    </DropdownLink>
+                  ))}
                 </NavDropdown>
               )}
 

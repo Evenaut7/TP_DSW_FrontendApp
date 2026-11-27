@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useUser } from '@/features/user';
 import { useAuthAdmin } from '@/features/auth';
+import { ADMIN_LINKS } from './adminLinks';
 import '@/styles/homepage.css';
 
 interface SidebarProps {
@@ -54,7 +55,8 @@ export default function Sidebar({ isOpen, onClose, onOpenAuth }: SidebarProps) {
         </div>
 
         {/* Navigation Links */}
-        <nav className="p-4 space-y-2">
+        {/* The links take the remaining height and scroll, so the user section never covers them. */}
+        <nav className="flex-1 min-h-0 overflow-y-auto p-4 space-y-2">
           <Link to="/" onClick={handleLinkClick} className="sidebar-link">
             <House className="w-5 h-5" />
             <span className="font-semibold">Inicio</span>
@@ -107,28 +109,23 @@ export default function Sidebar({ isOpen, onClose, onOpenAuth }: SidebarProps) {
               <div className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Administración
               </div>
-              <Link
-                to="/provincias"
-                onClick={handleLinkClick}
-                className="sidebar-link"
-              >
-                <Settings className="w-5 h-5" />
-                <span className="font-semibold">Gestión Provincias</span>
-              </Link>
-              <Link
-                to="/tags"
-                onClick={handleLinkClick}
-                className="sidebar-link"
-              >
-                <Settings className="w-5 h-5" />
-                <span className="font-semibold">Gestión Tags</span>
-              </Link>
+              {ADMIN_LINKS.map(({ to, label }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={handleLinkClick}
+                  className="sidebar-link"
+                >
+                  <Settings className="w-5 h-5" />
+                  <span className="font-semibold">{label}</span>
+                </Link>
+              ))}
             </>
           )}
         </nav>
 
         {/* User Section */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
           {user ? (
             <div className="space-y-2">
               <div className="flex items-center gap-3 px-4 py-2 text-slate-700 dark:text-slate-300">
