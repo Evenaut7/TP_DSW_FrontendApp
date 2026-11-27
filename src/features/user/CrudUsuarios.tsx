@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Trash2, X, Users } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import { useAuthAdmin } from '@/features/auth';
-import RedirectModal from '@/components/modals/RedirectModal';
+import RedirectScreen from '@/components/layout/RedirectScreen';
+import PageHeader from '@/components/ui/PageHeader';
+import SearchInput from '@/components/ui/SearchInput';
+import { matchesSearch } from '@/utils/search';
 import { useUser } from '@/features/user';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import PantallaDeError from '@/components/ui/PantallaDeError';
@@ -68,7 +71,7 @@ function ConfirmDeleteModal({
 const CrudUsuarios = () => {
     const { isAdmin, loading: loadingAuth } = useAuthAdmin();
     const { user } = useUser();
-    const [showRedirect, setShowRedirect] = useState(false);
+    const [busqueda, setBusqueda] = useState('');
     const [deletingId, setDeletingId] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [confirmUsuario, setConfirmUsuario] = useState<Usuario | null>(null);
@@ -85,12 +88,6 @@ const CrudUsuarios = () => {
         if (usuarios) setListaUsuarios(usuarios);
     }, [usuarios]);
 
-    useEffect(() => {
-        if (!loadingAuth && (!user || isAdmin === false)) {
-            setShowRedirect(true);
-        }
-    }, [user, isAdmin, loadingAuth]);
-
     const handleDelete = async (id: number) => {
         setDeletingId(id);
         setError(null);
@@ -104,23 +101,20 @@ const CrudUsuarios = () => {
         setConfirmUsuario(null);
     };
 
+    const usuariosFiltrados = listaUsuarios.filter((u) =>
+        matchesSearch(busqueda, u.nombre, u.gmail),
+    );
+
     if (loadingAuth || loadingUsuarios)
         return <PantallaDeCarga mensaje="usuarios" />;
 
     if (errorUsuarios)
         return <PantallaDeError mensaje="Error al cargar usuarios" error={errorUsuarios} />;
 
-    if (!user || isAdmin === false || showRedirect) {
-        return (
-            <>
-                <Navbar />
-                <RedirectModal show={true} />
-            </>
-        );
-    }
+    if (!user || isAdmin === false) return <RedirectScreen />;
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+        <div className="page-background">
             <Navbar />
 
             {confirmUsuario && (
@@ -133,17 +127,19 @@ const CrudUsuarios = () => {
             )}
 
             <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                            Usuarios
-                        </h1>
-                        <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
-                            {listaUsuarios.length} usuarios registrados
-                        </p>
+                <PageHeader
+                    title="Usuarios"
+                    summary={`${listaUsuarios.length} usuarios registrados`}
+                    matches={usuariosFiltrados.length !== listaUsuarios.length ? usuariosFiltrados.length : undefined}
+                >
+                    <SearchInput value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o email" />
+                </PageHeader>
+
+                {busqueda && usuariosFiltrados.length === 0 && (
+                    <div className="text-center py-8 text-slate-500 dark:text-slate-400 text-sm">
+                        No se encontraron usuarios para "{busqueda}"
                     </div>
-                    <Users className="w-8 h-8 text-slate-300 dark:text-slate-600" />
-                </div>
+                )}
 
                 {error && (
                     <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm">
@@ -152,34 +148,36 @@ const CrudUsuarios = () => {
                     </div>
                 )}
 
-                <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-                    <table className="w-full text-sm">
+                <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 overflow-hidden">
+                    {/* Same behaviour as the other tables: the ID is dropped first, then it scrolls horizontally. */}
+                    <div className="overflow-x-auto">
+                    <table className="w-full min-w-[560px] text-sm">
                         <thead>
-                            <tr className="border-b border-slate-100 dark:border-slate-700">
-                                <th className="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500 w-16">
+                            <tr className="border-b-2 border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-700/60">
+                                <th className="hidden sm:table-cell text-left px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 w-16">
                                     ID
                                 </th>
-                                <th className="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                <th className="text-left px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     Nombre
                                 </th>
-                                <th className="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                <th className="text-left px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     Email
                                 </th>
-                                <th className="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                <th className="text-left px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     Tipo
                                 </th>
-                                <th className="text-right px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                                <th className="text-right px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     Acciones
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                            {listaUsuarios.map((u) => (
+                        <tbody className="divide-y divide-slate-200 dark:divide-slate-600">
+                            {usuariosFiltrados.map((u) => (
                                 <tr
                                     key={u.id}
-                                    className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+                                    className="even:bg-slate-50 dark:even:bg-slate-700/50 hover:bg-primary/5 dark:hover:bg-primary/10 transition-colors"
                                 >
-                                    <td className="px-6 py-4 text-slate-400 dark:text-slate-500 font-mono text-xs">
+                                    <td className="hidden sm:table-cell px-6 py-4 text-slate-400 dark:text-slate-500 font-mono text-xs">
                                         {u.id}
                                     </td>
                                     <td className="px-6 py-4 text-slate-800 dark:text-slate-100 font-medium">
@@ -214,6 +212,7 @@ const CrudUsuarios = () => {
                             ))}
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
         </div>

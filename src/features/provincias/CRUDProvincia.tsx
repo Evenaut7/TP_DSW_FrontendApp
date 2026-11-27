@@ -1,11 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Plus, Pencil, Trash2, MapPin, Check, X } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import { useProvinciaCRUD } from '@/features/provincias';
 import type { Provincia } from '@/types';
 import ListadoLocalidadesModal from '@/features/localidades/ListadoLocalidadesModal';
 import { useAuthAdmin } from '@/features/auth';
-import RedirectModal from '@/components/modals/RedirectModal';
+import RedirectScreen from '@/components/layout/RedirectScreen';
+import PageHeader from '@/components/ui/PageHeader';
+import SearchInput from '@/components/ui/SearchInput';
+import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
+import { matchesSearch } from '@/utils/search';
 import { useUser } from '@/features/user';
 
 const inputCls =
@@ -14,7 +18,7 @@ const inputCls =
 function CRUDProvincia() {
   const { isAdmin, loading } = useAuthAdmin();
   const { user } = useUser();
-  const [showRedirect, setShowRedirect] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
   const provinciasHook = useProvinciaCRUD();
 
   const {
@@ -41,68 +45,54 @@ function CRUDProvincia() {
     setShowLocalidadesModal(true);
   };
 
-  useEffect(() => {
-    if (!loading && (!user || isAdmin === false)) {
-      setShowRedirect(true);
-    }
-  }, [user, isAdmin, loading]);
+  const provinciasFiltradas = provincias.filter((p) => matchesSearch(busqueda, p.nombre));
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <p className="text-slate-400">Cargando...</p>
-      </div>
-    );
+  if (loading) return <PantallaDeCarga mensaje="provincias" />;
 
-  if (!user || isAdmin === false || showRedirect) {
-    return (
-      <>
-        <Navbar />
-        <RedirectModal show={true} />
-      </>
-    );
-  }
+  if (!user || isAdmin === false) return <RedirectScreen />;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="page-background">
       <Navbar />
 
       <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Provincias
-            </h1>
-            <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
-              {provincias.length} provincias registradas
-            </p>
+        <PageHeader
+          title="Provincias"
+          summary={`${provincias.length} provincias registradas`}
+          matches={provinciasFiltradas.length !== provincias.length ? provinciasFiltradas.length : undefined}
+        >
+          <SearchInput value={busqueda} onChange={setBusqueda} placeholder="Buscar provincia..." />
+        </PageHeader>
+
+        {busqueda && provinciasFiltradas.length === 0 && (
+          <div className="text-center py-8 text-slate-500 dark:text-slate-400 text-sm">
+            No se encontraron provincias para "{busqueda}"
           </div>
-        </div>
+        )}
 
         {/* Tabla */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 overflow-hidden">
           {/* The ID column is dropped first on small screens; below ~430px the table scrolls horizontally. */}
           <div className="overflow-x-auto">
           <table className="w-full min-w-[400px] text-sm">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-slate-700">
-                <th className="hidden sm:table-cell text-left px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500 w-16">
+              <tr className="border-b-2 border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-700/60">
+                <th className="hidden sm:table-cell text-left px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 w-16">
                   ID
                 </th>
-                <th className="text-left px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                <th className="text-left px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Nombre
                 </th>
-                <th className="text-right px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                <th className="text-right px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Acciones
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-              {provincias.map((prov) => (
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-600">
+              {provinciasFiltradas.map((prov) => (
                 <tr
                   key={prov.id}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+                  className="even:bg-slate-50 dark:even:bg-slate-700/50 hover:bg-primary/5 dark:hover:bg-primary/10 transition-colors"
                 >
                   <td className="hidden sm:table-cell px-6 py-4 text-slate-400 dark:text-slate-500 font-mono text-xs">
                     {prov.id}
@@ -172,7 +162,7 @@ function CRUDProvincia() {
               ))}
 
               {/* Fila agregar nueva */}
-              <tr>
+              <tr className="bg-slate-100 dark:bg-slate-700/40">
                 <td colSpan={3} className="px-6 py-4">
                   {!addingNew ? (
                     <button

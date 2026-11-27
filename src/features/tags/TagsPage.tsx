@@ -1,11 +1,10 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Plus,
   Pencil,
   Trash2,
   Check,
   X,
-  Search,
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
@@ -13,7 +12,11 @@ import { Link } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
 import { useTagCRUD } from '@/features/tags';
 import { useAuthAdmin } from '@/features/auth';
-import RedirectModal from '@/components/modals/RedirectModal';
+import RedirectScreen from '@/components/layout/RedirectScreen';
+import PageHeader from '@/components/ui/PageHeader';
+import SearchInput from '@/components/ui/SearchInput';
+import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
+import { matchesSearch } from '@/utils/search';
 import { useUser } from '@/features/user';
 import { filterPDIs, getImageUrl } from '@/utils/api';
 import type { PDI } from '@/types';
@@ -222,7 +225,6 @@ function TagRow({
 function TagsPage() {
   const { isAdmin, loading } = useAuthAdmin();
   const { user } = useUser();
-  const [showRedirect, setShowRedirect] = useState(false);
   const [busqueda, setBusqueda] = useState('');
 
   const {
@@ -241,78 +243,26 @@ function TagsPage() {
     handleCreate,
   } = useTagCRUD();
 
-  useEffect(() => {
-    if (!loading && (!user || isAdmin === false)) {
-      setShowRedirect(true);
-    }
-  }, [user, isAdmin, loading]);
+  const tagsFiltrados = [...tags]
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }))
+    .filter((t) => matchesSearch(busqueda, t.nombre));
 
-  const tagsFiltrados = useMemo(() => {
-    const sorted = [...tags].sort((a, b) =>
-      a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }),
-    );
-    if (!busqueda.trim()) return sorted;
-    const q = busqueda.trim().toLowerCase();
-    return sorted.filter((t) => t.nombre.toLowerCase().includes(q));
-  }, [tags, busqueda]);
+  if (loading) return <PantallaDeCarga mensaje="tags" />;
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
-        <p className="text-slate-400">Cargando...</p>
-      </div>
-    );
-
-  if (!user || isAdmin === false || showRedirect) {
-    return (
-      <>
-        <Navbar />
-        <RedirectModal show={true} />
-      </>
-    );
-  }
+  if (!user || isAdmin === false) return <RedirectScreen />;
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-900">
+    <div className="page-background">
       <Navbar />
 
-      <div className="max-w-3xl mx-auto px-4 pt-32 pb-16 space-y-6">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Tags
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              {tags.length} tags registrados
-              {busqueda && tagsFiltrados.length !== tags.length && (
-                <span className="ml-1">
-                  · {tagsFiltrados.length} resultado
-                  {tagsFiltrados.length !== 1 ? 's' : ''}
-                </span>
-              )}
-            </p>
-          </div>
-
-          {/* Buscador */}
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar tag..."
-              className="w-full pl-9 pr-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-primary transition-colors shadow-sm"
-            />
-            {busqueda && (
-              <button
-                onClick={() => setBusqueda('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
+      <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
+        <PageHeader
+          title="Tags"
+          summary={`${tags.length} tags registrados`}
+          matches={tagsFiltrados.length !== tags.length ? tagsFiltrados.length : undefined}
+        >
+          <SearchInput value={busqueda} onChange={setBusqueda} placeholder="Buscar tag..." />
+        </PageHeader>
 
         {/* Sin resultados */}
         {busqueda && tagsFiltrados.length === 0 && (
