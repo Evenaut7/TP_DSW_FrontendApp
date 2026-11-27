@@ -79,6 +79,13 @@ function PerfilPage() {
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
+        // The backend cannot clear a CUIT yet: say so instead of reporting a false success.
+        if (user?.cuit && !cuit.trim()) {
+            setResultSuccess(false);
+            setResultMessage('Por ahora no es posible borrar el CUIT. Vuelve a ingresarlo para guardar.');
+            setShowResult(true);
+            return;
+        }
         const confirmed = await confirm({
             title: 'Confirmar cambios',
             message: '¿Estás seguro de que deseas guardar los cambios en tu perfil?',
