@@ -11,9 +11,12 @@ export function useAuthAdmin() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null); // null = sin saber aún
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const { user } = useUser();
+  const { user, loading: loadingUser } = useUser();
 
   useEffect(() => {
+    // Until the session is restored `user` is null for everyone: deciding now would reject admins.
+    if (loadingUser) return;
+
     let isMounted = true;
 
     const checkAdmin = async () => {
@@ -63,7 +66,7 @@ export function useAuthAdmin() {
     return () => {
       isMounted = false;
     };
-  }, [navigate, user]); 
+  }, [navigate, user, loadingUser]);
 
   return { loading, isAdmin, error };
 }
