@@ -1,6 +1,7 @@
 import { Plus, Loader2 } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
-import RedirectModal from '@/components/modals/RedirectModal';
+import RedirectScreen from '@/components/layout/RedirectScreen';
+import PageHeader from '@/components/ui/PageHeader';
 import ResultModal from '@/components/modals/ResultModal';
 import PDIListItem from '@/components/PDI/PDIListItem';
 import CreatorPDIModal from '@/features/creator/CreatorPDIModal';
@@ -34,58 +35,41 @@ export default function CreatorDashboard() {
   // Redirect if not logged in
   if (!user) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
-        <Navbar />
-        <RedirectModal
-          show={true}
-          title="Acceso Restringido"
-          message="Debes iniciar sesión para acceder a tu panel de creador"
-          buttonText="Ir al inicio"
-          redirectTo="/"
-        />
-      </div>
+      <RedirectScreen
+        title="Acceso Restringido"
+        message="Debes iniciar sesión para acceder a tu panel de creador"
+        buttonText="Ir al inicio"
+        redirectTo="/"
+      />
     );
   }
 
   // Redirect if not a creator
   if (user.tipo !== 'creador') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
-        <Navbar />
-        <RedirectModal
-          show={true}
-          title="Acceso Restringido"
-          message="Solo usuarios creadores pueden acceder a este panel"
-          buttonText="Ir al inicio"
-          redirectTo="/"
-        />
-      </div>
+      <RedirectScreen
+        title="Acceso Restringido"
+        message="Solo usuarios creadores pueden acceder a este panel"
+        buttonText="Ir al inicio"
+        redirectTo="/"
+      />
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
+    <div className="page-background">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Mi Panel de Creador
-            </h1>
-            <p className="mt-2 text-lg text-slate-600 dark:text-slate-300">
-              Gestiona tus puntos de interés y eventos
-            </p>
-          </div>
+      <main className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
+        <PageHeader title="Mi Panel de Creador" summary="Gestiona tus puntos de interés y eventos">
           <button
             onClick={handleCreatePDI}
-            className="flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-semibold transition-colors whitespace-nowrap"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-semibold transition-colors whitespace-nowrap"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-4 h-4" />
             Nuevo PDI
           </button>
-        </div>
+        </PageHeader>
 
         {/* Content */}
         {loading ? (
