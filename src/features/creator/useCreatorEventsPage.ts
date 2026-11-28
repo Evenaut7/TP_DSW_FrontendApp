@@ -1,5 +1,5 @@
 import { translateApiError } from '@/utils/errors';
-import { showSuccess, showValidationError } from '@/utils/notifications';
+import toast from 'react-hot-toast';
 import { useConfirm } from '@/context/useConfirm';
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -84,7 +84,7 @@ export function useCreatorEventsPage() {
       : await createEvento(payload);
 
     if (!result.success) {
-      showValidationError(
+      toast.error(
         translateApiError(result.error, {
           fallback: 'Error al guardar el evento',
           details: result.details,
@@ -94,7 +94,7 @@ export function useCreatorEventsPage() {
       return false; // The form stays open.
     }
 
-    showSuccess(editingEvent ? 'Evento actualizado' : 'Evento creado');
+    toast.success(editingEvent ? 'Evento actualizado' : 'Evento creado');
     await refetchPdi();
     setSubmitting(false);
     return true;
@@ -111,7 +111,7 @@ export function useCreatorEventsPage() {
 
     const result = await deleteEvento(evento.id);
     if (!result.success) {
-      showValidationError(
+      toast.error(
         translateApiError(result.error, {
           fallback: 'Error al eliminar el evento',
           details: result.details,
@@ -120,7 +120,7 @@ export function useCreatorEventsPage() {
       return;
     }
 
-    showSuccess('Evento eliminado');
+    toast.success('Evento eliminado');
     await refetchPdi();
   };
 
