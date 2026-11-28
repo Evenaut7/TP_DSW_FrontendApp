@@ -9,7 +9,7 @@ import { HomePage } from '@/features/home';
 import { PerfilPage, FavoritosPage } from '@/features/user';
 import { TagsPage } from '@/features/tags';
 import { Localidad, EditLocalidad } from '@/features/localidades';
-import { PDIPage, EditPDI } from '@/features/pdi';
+import { PDIPage, EditPDI, AdminPDIPage } from '@/features/pdi';
 import { CRUDProvincia } from '@/features/provincias';
 import { CrudUsuarios } from '@/features/user';
 import { CreatorDashboard, CreatorEventsPage } from '@/features/creator';
@@ -30,6 +30,7 @@ export const router = createBrowserRouter([
   { path: '/pdi/:id', element: <PDIPage /> },
   { path: '/provincias', element: <CRUDProvincia /> },
   { path: '/EditPDI/:id', element: <EditPDI /> },
+  { path: '/puntos-de-interes', element: <AdminPDIPage /> },
   { path: '/editLocalidad/:id', element: <EditLocalidad /> },
   { path: '/map', element: <MapPage /> },
   { path: '/usuarios', element: <CrudUsuarios /> },

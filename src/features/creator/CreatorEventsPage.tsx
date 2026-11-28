@@ -15,6 +15,7 @@ import DeleteEventConfirmationModal from '@/features/creator/DeleteEventConfirma
 import { useCreatorEventsPage } from '@/features/creator/useCreatorEventsPage';
 import type { Evento } from '@/types';
 import {useLocation } from 'react-router-dom';
+import { useAuthAdmin } from '@/features/auth';
 
 export default function CreatorEventsPage() {
   const {
@@ -38,6 +39,7 @@ export default function CreatorEventsPage() {
   } = useCreatorEventsPage();
 
   const location = useLocation();
+  const { isAdmin, loading: loadingAdmin } = useAuthAdmin();
 
   // Helpers de fecha y hora
   const formatTime = (isoString?: string) => {
@@ -53,7 +55,7 @@ export default function CreatorEventsPage() {
     return new Date(isoString).toLocaleDateString();
   };
 
-  if (pdiLoading) {
+  if (pdiLoading || loadingAdmin) {
     return (
       <div className="flex justify-center items-center min-h-screen">
         <Loader2 className="animate-spin w-8 h-8 text-blue-500" />
@@ -82,8 +84,8 @@ export default function CreatorEventsPage() {
     );
   }
 
-  // Verificar propiedad del PDI
-  if (pdiData.usuario !== user.id) {
+  // The owner or an admin, the same rule the backend applies to events.
+  if (!isAdmin && pdiData.usuario !== user.id) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-12">
         <Navbar />

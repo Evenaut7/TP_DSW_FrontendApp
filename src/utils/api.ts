@@ -473,3 +473,13 @@ export async function removeEventoFromAgenda(eventoId: number) {
 export async function getAgendaUsuario() {
   return apiGet('/api/eventos/getAgenda');
 }
+
+/** Best-effort cleanup of an uploaded image: a failure must not block the main flow. */
+export async function deleteImage(filename: string): Promise<void> {
+  if (!filename) return;
+  try {
+    await fetch(`${API_BASE_URL}/api/imagenes/${filename}`, { method: 'DELETE', credentials: 'include' });
+  } catch {
+    // Ignored on purpose.
+  }
+}
