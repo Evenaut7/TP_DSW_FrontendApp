@@ -1,5 +1,5 @@
 import { useConfirm } from '@/context/useConfirm';
-import { getErrorMessage } from '@/utils/errors';
+import { getErrorMessage, translateApiError } from '@/utils/errors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { API_BASE_URL, createPDI, uploadImage, useApiGet, updateLocalidad } from '@/utils/api';
@@ -181,7 +181,7 @@ export function useEditLocalidad() {
     }
   };
 
-  const handleCreatePDISubmit = async (pdiFormData: PDIFormData): Promise<boolean> => {
+  const handleCreatePDISubmit = async (pdiFormData: PDIFormData): Promise<string | null> => {
     setGuardando(true);
     try {
       if (!pdiFormData.imagen || !(pdiFormData.imagen instanceof File)) {
@@ -201,13 +201,14 @@ export function useEditLocalidad() {
       };
 
       const result = await createPDI(payload);
-      if (!result.success) throw new Error(result.error || 'Error al crear el PDI');
+      if (!result.success) {
+        throw new Error(translateApiError(result.error, { fallback: 'Error al crear el PDI' }));
+      }
 
       await refetchLocalidad();
-      return true;
+      return null;
     } catch (err) {
-      setErrorMsg(getErrorMessage(err, 'Error inesperado al crear PDI'));
-      return false;
+      return getErrorMessage(err, 'Error inesperado al crear PDI');
     } finally {
       setGuardando(false);
     }

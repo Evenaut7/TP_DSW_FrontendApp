@@ -1,23 +1,21 @@
-import { useState, useEffect, type FormEvent, useRef, useMemo } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Loader2 } from 'lucide-react';
-import type { PDI, Tag, User } from '@/types';
-import type { Localidad } from '@/features/localidades/useProvinciasLocalidades';
+import type { Tag, User } from '@/types';
 import { useProvinciasLocalidades } from '@/features/localidades';
-import { getImageUrl, getTags } from '@/utils/api';
-import MapSelector from '@/components/map/MapSelector';
-import TagsSelector from '@/features/tags/TagsSelector';
+import { getTags } from '@/utils/api';
 import { useGeocoding } from '@/components/map/useGeocoding';
 import { useReverseGeocoding } from '@/components/map/useReverseGeocoding';
-
-const EMPTY_INITIAL_DATA = {};
+import { DatosStep, TagsStep, ImagenStep, UbicacionStep, PropietarioStep } from './PDIWizardSteps';
 
 interface CreatorPDIModalProps {
   show: boolean;
-  pdi?: PDI | null;
   onClose: () => void;
-  onSubmit: (data: PDIFormData) => Promise<boolean>;
+  /** Saves the point; resolves to the message to show in the dialog, or null on success. */
+  onSubmit: (data: PDIFormData) => Promise<string | null>;
   loading?: boolean;
   usuarios?: NonNullable<User>[];
+  /** An admin picks the owner in an extra last step. */
   isAdmin?: boolean;
   initialData?: Partial<PDIFormData>;
 }
@@ -43,140 +41,90 @@ export interface PDIFormData {
   usuarioId?: number;
 }
 
-export default function CreatorPDIModal({
-  show,
-  pdi,
+const EMPTY_FORM: PDIFormData = {
+  nombre: '',
+  descripcion: '',
+  privado: false,
+  provincia: 0,
+  localidad: 0,
+  calle: '',
+  altura: 0,
+  tags: [],
+};
+
+type StepId = 'datos' | 'tags' | 'imagen' | 'ubicacion' | 'propietario';
+
+const STEP_TITLES: Record<StepId, string> = {
+  datos: 'Datos',
+  tags: 'Tags',
+  imagen: 'Imagen',
+  ubicacion: 'Ubicación',
+  propietario: 'Propietario',
+};
+
+/** What still has to be completed before leaving a step; null when it is ready. */
+function stepError(step: StepId, form: PDIFormData): string | null {
+  if (step === 'datos' && (!form.nombre.trim() || !form.descripcion.trim())) {
+    return 'Completa el nombre y la descripción';
+  }
+  if (step === 'imagen' && !form.imagen) return 'Elige una imagen';
+  if (step === 'ubicacion') {
+    if (!form.provincia || !form.localidad) return 'Selecciona la provincia y la localidad';
+    if (!form.calle.trim() || !Number.isInteger(form.altura) || form.altura <= 0) {
+      return 'Completa la calle y una altura válida';
+    }
+  }
+  if (step === 'propietario' && !form.usuarioId) return 'Elige el usuario propietario';
+  return null;
+}
+
+export default function CreatorPDIModal(props: CreatorPDIModalProps) {
+  // Mounted only while open, so every opening starts from a clean form.
+  return props.show ? createPortal(<PDIWizard {...props} />, document.body) : null;
+}
+
+function PDIWizard({
   onClose,
   onSubmit,
   loading = false,
   usuarios = [],
   isAdmin = false,
-  initialData = EMPTY_INITIAL_DATA,
+  initialData,
 }: CreatorPDIModalProps) {
   const { provincias, getLocalidadesByProvincia } = useProvinciasLocalidades();
+  const steps: StepId[] = ['datos', 'tags', 'imagen', 'ubicacion'];
+  if (isAdmin) steps.push('propietario');
 
-  const getLocalidadesByProvinciaRef = useRef(getLocalidadesByProvincia);
-  useEffect(() => {
-    getLocalidadesByProvinciaRef.current = getLocalidadesByProvincia;
-  }, [getLocalidadesByProvincia]);
-
-  const [step, setStep] = useState<1 | 2>(1);
-  const [localidades, setLocalidades] = useState<Localidad[]>([]);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [form, setForm] = useState<PDIFormData>(() => ({ ...EMPTY_FORM, ...initialData }));
+  const [error, setError] = useState<string | null>(null);
+  const [allTags, setAllTags] = useState<Tag[]>([]);
   const [imagePreview, setImagePreview] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [manualOverride, setManualOverride] = useState(false);
-  const [allTags, setAllTags] = useState<Tag[]>([]);
+  const [coordSource, setCoordSource] = useState<'full' | 'partial' | 'manual' | null>(null);
 
-  const initialForm: PDIFormData = {
-    nombre: '',
-    descripcion: '',
-    privado: false,
-    provincia: 0,
-    localidad: 0,
-    calle: '',
-    altura: 0,
-    lat: undefined,
-    lng: undefined,
-    tags: [],
-    usuarioId: undefined,
-  };
+  const step = steps[stepIndex];
+  const isLast = stepIndex === steps.length - 1;
+  const busy = submitting || loading;
 
-  const [form, setForm] = useState<PDIFormData>(initialForm);
-  const [coordSource, setCoordSource] = useState<
-    'full' | 'partial' | 'manual' | null
-  >(null);
-
-  // =============================
-  // LOAD TAGS
-  // =============================
+  // The page behind cannot be reached with the keyboard while the dialog is open.
+  useEffect(() => {
+    const root = document.getElementById('root');
+    if (!root) return;
+    root.inert = true;
+    return () => {
+      root.inert = false;
+    };
+  }, []);
 
   useEffect(() => {
-    if (!show) return;
-
     const fetchTags = async () => {
-      try {
-        const response = await getTags();
-        const tags = response?.data ?? response ?? [];
-        setAllTags(Array.isArray(tags) ? tags : []);
-      } catch (error) {
-        console.error('Error loading tags:', error);
-        setAllTags([]);
-      }
+      const response = await getTags();
+      setAllTags(Array.isArray(response.data) ? (response.data as Tag[]) : []);
     };
-
     fetchTags();
-  }, [show]);
-
-  // =============================
-  // INIT FORM (EDIT MODE)
-  // =============================
-
-  useEffect(() => {
-    if (!show) return;
-    setCoordSource(null);
-
-    const init = async () => {
-      if (!pdi) {
-        // Separamos la localidad para setearla después de cargar la lista.
-        const { localidad: initialLocalidad, ...restOfInitialData } =
-          initialData;
-        const baseForm = { ...initialForm, ...restOfInitialData };
-
-        setForm(baseForm); // Seteamos el form sin la localidad
-        setImagePreview('');
-
-        if (baseForm.provincia) {
-          const locs = await getLocalidadesByProvinciaRef.current(
-            baseForm.provincia,
-          );
-          setLocalidades(locs);
-          // Ahora que tenemos las localidades, seteamos el valor correcto.
-          setForm((prev) => ({ ...prev, localidad: initialLocalidad || 0 }));
-        } else {
-          setLocalidades([]);
-        }
-        return;
-      }
-
-      const provinciaId = pdi.localidad?.provincia?.id || 0;
-
-      if (provinciaId) {
-        const locs = await getLocalidadesByProvinciaRef.current(provinciaId);
-        setLocalidades(locs);
-      }
-
-      setForm({
-        nombre: pdi.nombre,
-        descripcion: pdi.descripcion,
-        imagen: pdi.imagen,
-        privado: pdi.privado ?? false,
-        provincia: provinciaId,
-        provinciaNombre: pdi.localidad?.provincia?.nombre,
-        localidad: pdi.localidad?.id || 0,
-        localidadNombre: pdi.localidad?.nombre,
-        calle: pdi.calle,
-        altura: pdi.altura,
-        lat: pdi.lat,
-        lng: pdi.lng,
-        tags:
-          pdi.tags
-            ?.map((t) => t.id)
-            .filter((id): id is number => typeof id === 'number') ?? [],
-        usuarioId: typeof pdi.usuario === 'object' ? pdi.usuario.id : pdi.usuario,
-      });
-
-      if (typeof pdi.imagen === 'string') {
-        setImagePreview(getImageUrl(pdi.imagen));
-      }
-    };
-
-    init();
-    setStep(1);
-  }, [pdi, show, initialData]);
-
-  // =============================
-  // GEOCODING
-  // =============================
+  }, []);
 
   useGeocoding({
     calle: form.calle,
@@ -213,326 +161,147 @@ export default function CreatorPDIModal({
     setManualOverride(false);
   }, [form.calle, form.altura, form.localidad, form.provincia]);
 
-  const zoomLevel = useMemo(() => {
-    if (coordSource === 'manual' || coordSource === 'full') return 16;
-    if (coordSource === 'partial' && form.localidadNombre) return 11;
-    if (coordSource === 'partial' && form.provinciaNombre) return 7;
-    return 5;
-  }, [coordSource, form.localidadNombre, form.provinciaNombre]);
+  let zoomLevel = 5;
+  if (coordSource === 'manual' || coordSource === 'full') zoomLevel = 16;
+  else if (coordSource === 'partial' && form.localidadNombre) zoomLevel = 11;
+  else if (coordSource === 'partial' && form.provinciaNombre) zoomLevel = 7;
 
-  // =============================
-  // HANDLERS
-  // =============================
-
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    const { name, value, type, checked } = e.target as HTMLInputElement;
-
-    if (name === 'tags' && type === 'checkbox') {
-      const tagId = Number(value);
-
-      setForm((prev) => ({
-        ...prev,
-        tags: checked
-          ? [...prev.tags, tagId]
-          : prev.tags.filter((id) => id !== tagId),
-      }));
-      return;
-    }
-
-    if (name === 'usuarioId') {
-      setForm((prev) => ({
-        ...prev,
-        usuarioId: value ? Number(value) : undefined,
-      }));
-      return;
-    }
-
-    if (type === 'checkbox') {
-      setForm((prev) => ({ ...prev, [name]: checked }));
-      return;
-    }
-
-    if (type === 'number') {
-      setForm((prev) => ({
-        ...prev,
-        [name]: value === '' ? 0 : Number(value),
-      }));
-      return;
-    }
-
-    setForm((prev) => ({ ...prev, [name]: value }));
+  const update = (changes: Partial<PDIFormData>) => {
+    setForm((prev) => ({ ...prev, ...changes }));
+    setError(null);
   };
 
-  const handleProvinciaChange = async (
-    e: React.ChangeEvent<HTMLSelectElement>,
-  ) => {
-    const provinciaId = Number(e.target.value);
-    const provinciaObj = provincias.find((p) => p.id === provinciaId);
-
-    setForm((prev) => ({
-      ...prev,
-      provincia: provinciaId,
-      provinciaNombre: provinciaObj?.nombre,
-      localidad: 0,
-      localidadNombre: undefined,
-    }));
-
-    if (provinciaId) {
-      const locs = await getLocalidadesByProvincia(provinciaId);
-      setLocalidades(locs);
-    } else {
-      setLocalidades([]);
-    }
-  };
-
-  const handleLocalidadChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const localidadId = Number(e.target.value);
-    const localidadObj = localidades.find((l) => l.id === localidadId);
-
-    setForm((prev) => ({
-      ...prev,
-      localidad: localidadId,
-      localidadNombre: localidadObj?.nombre,
-    }));
-  };
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setForm((prev) => ({ ...prev, imagen: file }));
-
+  const handleImage = (file: File) => {
+    update({ imagen: file });
     const reader = new FileReader();
     reader.onloadend = () => setImagePreview(reader.result as string);
     reader.readAsDataURL(file);
   };
 
+  const goTo = (index: number) => {
+    setError(null);
+    setStepIndex(index);
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
+    if (busy) return;
+    const found = stepError(step, form);
+    setError(found);
+    if (found) return;
+    if (!isLast) {
+      goTo(stepIndex + 1);
+      return;
+    }
 
+    setSubmitting(true);
     try {
-      const success = await onSubmit(form);
-      if (success) onClose();
+      const failure = await onSubmit(form);
+      if (failure) setError(failure);
+      else onClose();
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (!show) return null;
+  // A plain user cannot own a point of interest.
+  const creadores = usuarios.filter((u) => u.tipo === 'creador');
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-start justify-center z-[300] p-6 overflow-y-auto">
-      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-5xl">
-        <div className="flex justify-between items-center p-6 border-b">
-          <h2 className="text-xl font-bold">
-            {pdi ? 'Editar Punto de Interés' : 'Crear Punto de Interés'}
-          </h2>
-          <button onClick={onClose}>
-            <X />
+    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pdi-wizard-title"
+        className="flex flex-col w-full max-w-lg max-h-[90vh] overflow-hidden bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700"
+      >
+        <div
+          role="progressbar"
+          aria-label="Avance"
+          aria-valuemin={1}
+          aria-valuemax={steps.length}
+          aria-valuenow={stepIndex + 1}
+          className="h-1.5 shrink-0 bg-slate-200 dark:bg-slate-700"
+        >
+          <div
+            className="h-full bg-primary transition-all duration-300"
+            style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }}
+          />
+        </div>
+
+        <div className="flex items-start justify-between gap-4 px-6 pt-5">
+          <div>
+            <h2 id="pdi-wizard-title" className="text-lg font-bold text-slate-900 dark:text-white">
+              Nuevo punto de interés
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Paso {stepIndex + 1} de {steps.length} · {STEP_TITLES[step]}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={busy}
+            aria-label="Cerrar"
+            className="p-2 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {/* STEP INDICATOR */}
-          <div className="flex gap-4 text-sm font-medium">
-            <span className={step === 1 ? 'text-blue-600' : 'text-gray-400'}>
-              Paso 1 - Información
-            </span>
-            <span className={step === 2 ? 'text-blue-600' : 'text-gray-400'}>
-              Paso 2 - Ubicación
-            </span>
-          </div>
-
-          {step === 1 && (
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Nombre
-                  </label>
-                  <input
-                    name="nombre"
-                    value={form.nombre}
-                    onChange={handleChange}
-                    required
-                    className="w-full border p-2 rounded"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Descripción
-                  </label>
-                  <textarea
-                    name="descripcion"
-                    value={form.descripcion}
-                    onChange={handleChange}
-                    required
-                    className="w-full border p-2 rounded"
-                  />
-                </div>
-
-                <label className="flex gap-2 items-center">
-                  <input
-                    type="checkbox"
-                    name="privado"
-                    checked={form.privado}
-                    onChange={handleChange}
-                  />
-                  PDI Privado
-                </label>
-
-                {isAdmin && usuarios && usuarios.length > 0 && !pdi && (
-                  <div>
-                    <label className="block text-sm font-medium mb-1">
-                      Usuario Creador
-                    </label>
-                    <select
-                      name="usuarioId"
-                      value={form.usuarioId ?? ''}
-                      onChange={handleChange}
-                      className="w-full border p-2 rounded"
-                      required
-                    >
-                      <option value="" disabled>
-                        Seleccione un usuario
-                      </option>
-                      {usuarios.map((user) => (
-                        <option key={user.id} value={user.id}>
-                          {user.nombre} ({user.gmail})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                <TagsSelector
-                  tags={allTags}
-                  selected={form.tags}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1">Imagen</label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  required={!pdi}
-                />
-                {imagePreview && (
-                  <img src={imagePreview} className="mt-4 rounded max-h-64" />
-                )}
-              </div>
-
-              <div className="md:col-span-2 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="bg-blue-500 text-white px-6 py-2 rounded"
-                >
-                  Siguiente →
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <select
-                  value={form.provincia}
-                  onChange={handleProvinciaChange}
-                  required
-                  className="border p-2 rounded"
-                >
-                  <option value="">Seleccionar provincia</option>
-                  {provincias.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.nombre}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  value={form.localidad}
-                  onChange={handleLocalidadChange}
-                  required
-                  className="border p-2 rounded"
-                >
-                  <option value="">Seleccionar localidad</option>
-                  {localidades.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.nombre}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <input
-                  type="text"
-                  name="calle"
-                  value={form.calle}
-                  onChange={handleChange}
-                  required
-                  placeholder="Calle"
-                  className="border p-2 rounded"
-                />
-
-                <input
-                  type="number"
-                  name="altura"
-                  value={form.altura || ''}
-                  onChange={handleChange}
-                  required
-                  placeholder="Altura"
-                  className="border p-2 rounded"
-                />
-              </div>
-
-              <MapSelector
-                latitud={form.lat}
-                longitud={form.lng}
-                setLatitud={(lat) => {
+        {/* noValidate: every rule is reported by stepError, in one place. */}
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col min-h-0">
+          <div className="min-h-0 overflow-y-auto px-6 py-4">
+            {step === 'datos' && <DatosStep form={form} onChange={update} />}
+            {step === 'tags' && <TagsStep form={form} onChange={update} tags={allTags} />}
+            {step === 'imagen' && <ImagenStep preview={imagePreview} onSelect={handleImage} />}
+            {step === 'ubicacion' && (
+              <UbicacionStep
+                form={form}
+                onChange={update}
+                provincias={provincias}
+                localidades={getLocalidadesByProvincia(form.provincia)}
+                zoomLevel={zoomLevel}
+                onMapMove={(changes) => {
                   setManualOverride(true);
                   setCoordSource('manual');
-                  setForm((prev) => ({ ...prev, lat }));
+                  update(changes);
                 }}
-                setLongitud={(lng) => {
-                  setManualOverride(true);
-                  setForm((prev) => ({ ...prev, lng }));
-                }}
-                setManualOverride={setManualOverride}
-                zoomLevel={zoomLevel}
+                onManualOverride={setManualOverride}
               />
+            )}
+            {step === 'propietario' && <PropietarioStep form={form} onChange={update} creadores={creadores} />}
+          </div>
 
-              <div className="flex justify-between pt-4">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="bg-gray-300 px-6 py-2 rounded"
-                >
-                  ← Volver
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={submitting || loading}
-                  className="bg-blue-600 text-white px-6 py-2 rounded flex gap-2 items-center"
-                >
-                  {submitting && <Loader2 className="animate-spin" />}
-                  Guardar
-                </button>
-              </div>
-            </div>
+          {error && (
+            <p
+              role="alert"
+              className="mx-6 mb-2 px-4 py-2 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm"
+            >
+              {error}
+            </p>
           )}
+
+          <div className="flex gap-3 px-6 pb-6 pt-2">
+            {stepIndex > 0 && (
+              <button
+                type="button"
+                onClick={() => goTo(stepIndex - 1)}
+                disabled={busy}
+                className="flex-1 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
+              >
+                Atrás
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={busy}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-semibold transition-colors disabled:opacity-50"
+            >
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+              {busy ? 'Guardando...' : isLast ? 'Crear punto de interés' : 'Siguiente'}
+            </button>
+          </div>
         </form>
       </div>
     </div>

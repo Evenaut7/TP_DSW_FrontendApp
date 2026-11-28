@@ -1,3 +1,4 @@
+import { getErrorMessage, translateApiError } from '@/utils/errors';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '@/features/user';
@@ -31,8 +32,8 @@ export function useCreatorDashboard() {
   const [resultMessage, setResultMessage] = useState('');
   const [submittingPDI, setSubmittingPDI] = useState(false);
 
-  const handlePDISubmit = async (data: PDIFormData): Promise<boolean> => {
-    if (!user) return false;
+  const handlePDISubmit = async (data: PDIFormData): Promise<string | null> => {
+    if (!user) return 'Debes iniciar sesión para guardar el punto de interés';
     setSubmittingPDI(true);
 
     try {
@@ -67,10 +68,7 @@ export function useCreatorDashboard() {
       const result = editingPDI ? await updatePDI(editingPDI.id, payload) : await createPDI(payload);
 
       if (!result.success) {
-        setResultSuccess(false);
-        setResultMessage(result.error || 'Error al guardar el PDI');
-        setShowResult(true);
-        return false;
+        return translateApiError(result.error, { fallback: 'Error al guardar el PDI' });
       }
 
       setResultSuccess(true);
@@ -78,12 +76,9 @@ export function useCreatorDashboard() {
       setShowResult(true);
       setEditingPDI(null);
       await refetch();
-      return true;
+      return null;
     } catch (err) {
-      setResultSuccess(false);
-      setResultMessage(err instanceof Error ? err.message : 'Error desconocido');
-      setShowResult(true);
-      return false;
+      return getErrorMessage(err, 'Error al guardar el PDI');
     } finally {
       setSubmittingPDI(false);
     }

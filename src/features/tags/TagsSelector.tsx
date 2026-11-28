@@ -4,14 +4,16 @@ interface Props {
   tags?: { id: number; nombre: string }[];
   selected: number[];
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  /** Tags shown before the "more" button. */
+  limit?: number;
 }
 
 const TAGS_VISIBLE = 6;
 
-const TagsSelector = ({ tags = [], selected, onChange }: Props) => {
+const TagsSelector = ({ tags = [], selected, onChange, limit = TAGS_VISIBLE }: Props) => {
   const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? tags : tags.slice(0, TAGS_VISIBLE);
-  const hasMore = tags.length > TAGS_VISIBLE;
+  const visible = showAll ? tags : tags.slice(0, limit);
+  const hasMore = tags.length > limit;
 
   const handleToggle = (tagId: number) => {
     const fakeEvent = {
@@ -52,7 +54,7 @@ const TagsSelector = ({ tags = [], selected, onChange }: Props) => {
             onClick={() => setShowAll((v) => !v)}
             className="px-3 py-1 rounded-full text-sm font-medium border border-dashed border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500 hover:border-primary hover:text-primary transition-all"
           >
-            {showAll ? 'Ver menos' : `+${tags.length - TAGS_VISIBLE} más`}
+            {showAll ? 'Ver menos' : `+${tags.length - limit} más`}
           </button>
         )}
       </div>

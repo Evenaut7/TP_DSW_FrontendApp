@@ -39,12 +39,11 @@ export function useAdminPDIs() {
   // A plain user cannot own a point of interest, so only creators are offered as owners.
   const creadores = (usuarios ?? []).filter((u) => u.tipo === 'creador');
 
-  const handleCreate = async (form: PDIFormData): Promise<boolean> => {
+  const handleCreate = async (form: PDIFormData): Promise<string | null> => {
     // Checked before uploading, so an incomplete form leaves no orphan image behind.
     const missing = missingFields(form);
     if (missing.length > 0 || !(form.imagen instanceof File)) {
-      toast.error(`Completá estos datos: ${missing.join(', ')}`);
-      return false;
+      return `Completá estos datos: ${missing.join(', ')}`;
     }
     setSaving(true);
     try {
@@ -72,10 +71,9 @@ export function useAdminPDIs() {
       const refreshed = await apiGet<PDI[]>(PDI_ENDPOINT);
       if (refreshed.success && refreshed.data) setPdis(refreshed.data);
       toast.success('PDI creado correctamente');
-      return true;
+      return null;
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Error al crear el PDI'));
-      return false;
+      return getErrorMessage(err, 'Error al crear el PDI');
     } finally {
       setSaving(false);
     }

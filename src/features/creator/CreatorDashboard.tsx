@@ -15,7 +15,6 @@ export default function CreatorDashboard() {
     loading,
     error,
     showPDIModal,
-    editingPDI,
     pdiToDelete,
     showResult,
     resultSuccess,
@@ -118,7 +117,6 @@ export default function CreatorDashboard() {
       {/* Modals */}
       <CreatorPDIModal
         show={showPDIModal}
-        pdi={editingPDI}
         onClose={closePDIModal}
         onSubmit={handlePDISubmit}
         loading={submittingPDI}
