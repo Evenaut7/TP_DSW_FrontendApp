@@ -23,13 +23,23 @@ const EventCard: React.FC<Props> = ({ evento, children, className }) => {
       })
     : '';
 
-  const estado = (evento as Evento).estado || 'Disponible';
+  // Only shown when the event ends on a later day than it starts.
+  const fechaFinObj = evento.horaHasta ? new Date(evento.horaHasta) : null;
+  const diaFin =
+    fechaObj &&
+    fechaFinObj &&
+    fechaObj.toDateString() !== fechaFinObj.toDateString()
+      ? fechaFinObj.toLocaleDateString('es-ES', {
+          day: 'numeric',
+          month: 'short',
+        })
+      : '';
+
+  const estado = evento.estado || 'Disponible';
   const estadoBadgeClasses =
-    estado === 'Agotado'
-      ? 'bg-slate-100 dark:bg-slate-600 text-slate-400 dark:text-slate-300'
-      : estado === 'Cancelado'
-        ? 'bg-red-50 dark:bg-red-900/40 text-red-500 dark:text-red-400'
-        : 'bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400';
+    estado === 'Cancelado'
+      ? 'bg-red-50 dark:bg-red-900/40 text-red-500 dark:text-red-400'
+      : 'bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400';
 
   return (
     <div
@@ -60,6 +70,7 @@ const EventCard: React.FC<Props> = ({ evento, children, className }) => {
             {horaInicio}
             {horaInicio && horaFin ? ' – ' : ''}
             {horaFin}
+            {diaFin && ` (${diaFin})`}
           </p>
         )}
 

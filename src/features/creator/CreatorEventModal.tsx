@@ -4,6 +4,9 @@ import { z } from 'zod';
 import type { Evento, PDI, Tag } from '@/types';
 import TagsSelector from '@/features/tags/TagsSelector';
 
+// Size of the database column; the backend schema accepts more than it can store.
+const DESCRIPCION_MAX = 255;
+
 // ── Zod v4 schema (espejo del backend) ────────────────────────────────────────
 const eventoSchema = z
   .object({
@@ -14,17 +17,22 @@ const eventoSchema = z
     descripcion: z
       .string()
       .min(1, 'La descripción no puede estar vacía')
-      .max(1024, 'Máximo 1024 caracteres'),
+      .max(DESCRIPCION_MAX, `Máximo ${DESCRIPCION_MAX} caracteres`),
     fecha: z.string().min(1, 'La fecha es obligatoria'),
     horaDesde: z.string().min(1, 'La hora de inicio es obligatoria'),
+    fechaFin: z.string().min(1, 'La fecha de fin es obligatoria'),
     horaHasta: z.string().min(1, 'La hora de fin es obligatoria'),
     estado: z.enum(['Disponible', 'Cancelado']),
     tags: z.array(z.number().positive()).optional(),
   })
-  .refine((data) => data.horaDesde < data.horaHasta, {
-    message: 'La hora de inicio debe ser anterior a la hora de fin',
-    path: ['horaHasta'],
-  });
+  .refine(
+    (data) =>
+      `${data.fecha}T${data.horaDesde}` < `${data.fechaFin}T${data.horaHasta}`,
+    {
+      message: 'El fin del evento debe ser posterior al inicio',
+      path: ['horaHasta'],
+    },
+  );
 
 type EventoErrors = Partial<Record<keyof z.infer<typeof eventoSchema>, string>>;
 
@@ -34,7 +42,8 @@ export interface EventoFormData {
   descripcion: string;
   horaDesde: string;
   horaHasta: string;
-  fecha?: string;
+  fecha: string;
+  fechaFin: string;
   estado: string;
   tags?: number[];
 }
@@ -50,6 +59,26 @@ interface CreatorEventModalProps {
 }
 
 const ESTADOS = ['Disponible', 'Cancelado'];
+
+/** `YYYY-MM-DD` in the user's time zone, the format of a date input. */
+const toDateLocal = (d: Date) =>
+  new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .split('T')[0];
+
+const emptyForm = (): EventoFormData => {
+  const today = toDateLocal(new Date());
+  return {
+    titulo: '',
+    descripcion: '',
+    horaDesde: '',
+    horaHasta: '',
+    fecha: today,
+    fechaFin: today,
+    estado: 'Disponible',
+    tags: [],
+  };
+};
 
 // ── Input común ───────────────────────────────────────────────────────────────
 const inputCls =
@@ -83,15 +112,7 @@ export default function CreatorEventModal({
   loading = false,
   allTags = [],
 }: CreatorEventModalProps) {
-  const [form, setForm] = useState<EventoFormData>({
-    titulo: '',
-    descripcion: '',
-    horaDesde: '',
-    horaHasta: '',
-    estado: 'Disponible',
-    fecha: new Date().toISOString().split('T')[0],
-    tags: [],
-  });
+  const [form, setForm] = useState<EventoFormData>(emptyForm);
   const [errors, setErrors] = useState<EventoErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -99,33 +120,23 @@ export default function CreatorEventModal({
     if (!show) return;
     if (evento) {
       const fromDate = new Date(evento.horaDesde);
-      const toDateLocal = (d: Date) =>
-        new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-          .toISOString()
-          .split('T')[0];
+      const toDate = new Date(evento.horaHasta);
       const toTime = (d: Date) => d.toTimeString().slice(0, 5);
 
       setForm({
         titulo: evento.titulo,
         descripcion: evento.descripcion,
         horaDesde: toTime(fromDate),
-        horaHasta: toTime(new Date(evento.horaHasta)),
+        horaHasta: toTime(toDate),
         fecha: toDateLocal(fromDate),
+        fechaFin: toDateLocal(toDate),
         estado: evento.estado || 'Disponible',
         tags: Array.isArray(evento.tags)
           ? evento.tags.map((t) => (typeof t === 'number' ? t : t.id || 0))
           : [],
       });
     } else {
-      setForm({
-        titulo: '',
-        descripcion: '',
-        horaDesde: '',
-        horaHasta: '',
-        estado: 'Disponible',
-        fecha: new Date().toISOString().split('T')[0],
-        tags: [],
-      });
+      setForm(emptyForm());
     }
     setErrors({});
   }, [evento, show]);
@@ -147,7 +158,17 @@ export default function CreatorEventModal({
       }));
       return;
     }
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [name]: value };
+      // The end date follows the start date until the user picks a later one.
+      if (
+        name === 'fecha' &&
+        (prev.fechaFin === prev.fecha || prev.fechaFin < value)
+      ) {
+        next.fechaFin = value;
+      }
+      return next;
+    });
     setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
@@ -223,46 +244,54 @@ export default function CreatorEventModal({
                 onChange={handleChange}
                 placeholder="Describe el evento"
                 rows={2}
+                maxLength={DESCRIPCION_MAX}
                 disabled={submitting}
                 className={`${inputCls} resize-none`}
               />
             </Field>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Field label="Estado" error={errors.estado}>
-                <select
-                  name="estado"
-                  value={form.estado}
-                  onChange={handleChange}
-                  disabled={submitting}
-                  className={inputCls}
-                >
-                  {ESTADOS.map((e) => (
-                    <option key={e} value={e}>
-                      {e}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+            <Field label="Estado" error={errors.estado}>
+              <select
+                name="estado"
+                value={form.estado}
+                onChange={handleChange}
+                disabled={submitting}
+                className={inputCls}
+              >
+                {ESTADOS.map((e) => (
+                  <option key={e} value={e}>
+                    {e}
+                  </option>
+                ))}
+              </select>
+            </Field>
 
-              <Field label="Fecha *" error={errors.fecha}>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Fecha inicio *" error={errors.fecha}>
                 <input
                   type="date"
                   name="fecha"
-                  value={form.fecha || ''}
+                  value={form.fecha}
                   onChange={handleChange}
                   disabled={submitting}
                   className={inputCls}
                 />
               </Field>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
               <Field label="Hora inicio *" error={errors.horaDesde}>
                 <input
                   type="time"
                   name="horaDesde"
                   value={form.horaDesde}
+                  onChange={handleChange}
+                  disabled={submitting}
+                  className={inputCls}
+                />
+              </Field>
+              <Field label="Fecha fin *" error={errors.fechaFin}>
+                <input
+                  type="date"
+                  name="fechaFin"
+                  value={form.fechaFin}
                   onChange={handleChange}
                   disabled={submitting}
                   className={inputCls}
