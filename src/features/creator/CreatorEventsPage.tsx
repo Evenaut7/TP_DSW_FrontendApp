@@ -11,10 +11,8 @@ import {
 import Navbar from '@/components/layout/Navbar';
 import RedirectModal from '@/components/modals/RedirectModal';
 import CreatorEventModal from '@/features/creator/CreatorEventModal';
-import DeleteEventConfirmationModal from '@/features/creator/DeleteEventConfirmationModal.tsx';
 import { useCreatorEventsPage } from '@/features/creator/useCreatorEventsPage';
 import type { Evento } from '@/types';
-import {useLocation } from 'react-router-dom';
 import { useAuthAdmin } from '@/features/auth';
 
 export default function CreatorEventsPage() {
@@ -25,20 +23,17 @@ export default function CreatorEventsPage() {
     events,
     allTags,
     user,
-    navigate,
+    goBack,
     showModal,
     submitting,
     editingEvent,
-    eventToDelete,
-    setEventToDelete,
     handleOpenCreate,
     handleOpenEdit,
     handleCloseModal,
     handleEventSubmit,
-    handleDeleteConfirm,
+    handleDelete,
   } = useCreatorEventsPage();
 
-  const location = useLocation();
   const { isAdmin, loading: loadingAdmin } = useAuthAdmin();
 
   // Helpers de fecha y hora
@@ -108,11 +103,11 @@ export default function CreatorEventsPage() {
         {/* Header */}
         <div className="mb-8">
           <button
-            onClick={() => navigate(location.state?.from ?? '/creator')}
+            onClick={goBack}
             className="flex items-center text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 mb-4 transition-colors"
           >
             <ArrowLeft className="w-4 h-4 mr-1" />
-            Volver al Dashboard
+            Volver
           </button>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
@@ -155,9 +150,7 @@ export default function CreatorEventsPage() {
                       className={`px-2 py-0.5 text-xs font-medium rounded-full ${
                         evento.estado === 'Disponible'
                           ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                          : evento.estado === 'Agotado'
-                            ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
-                            : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                          : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                       }`}
                     >
                       {evento.estado}
@@ -170,6 +163,9 @@ export default function CreatorEventsPage() {
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-4 h-4" />
                       {formatDate(evento.horaDesde)}
+                      {formatDate(evento.horaHasta) !==
+                        formatDate(evento.horaDesde) &&
+                        ` - ${formatDate(evento.horaHasta)}`}
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-4 h-4" />
@@ -194,7 +190,7 @@ export default function CreatorEventsPage() {
                     Editar
                   </button>
                   <button
-                    onClick={() => setEventToDelete(evento)}
+                    onClick={() => handleDelete(evento)}
                     className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg transition-colors text-sm font-medium"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -217,14 +213,6 @@ export default function CreatorEventsPage() {
         loading={submitting}
         allTags={allTags || []}
       />
-
-      {eventToDelete && (
-        <DeleteEventConfirmationModal
-          evento={eventToDelete}
-          onConfirm={handleDeleteConfirm}
-          onCancel={() => setEventToDelete(null)}
-        />
-      )}
     </div>
   );
 }

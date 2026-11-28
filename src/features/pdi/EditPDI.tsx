@@ -1,9 +1,8 @@
 import React from 'react';
-import { Pencil, Save, X, MapPin, AlertCircle, Camera, ArrowLeft } from 'lucide-react';
+import { Pencil, Save, X, MapPin, AlertCircle, Camera, ArrowLeft, Calendar } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import RedirectScreen from '@/components/layout/RedirectScreen';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
-import { ListadoEventosEditable } from '@/features/eventos';
 import UbicacionModal from '@/features/pdi/UbicacionModal.tsx';
 import { useEditPDI } from '@/features/pdi/useEditPDI.tsx';
 import PantallaDeError from '@/components/ui/PantallaDeError.tsx';
@@ -272,7 +271,14 @@ const EditPDI = () => {
             </h2>
             <p className="text-slate-500 dark:text-slate-400 text-sm">Gestioná los eventos asociados a este lugar.</p>
           </div>
-          <ListadoEventosEditable pdiId={pdiId!} />
+          <button
+            type="button"
+            onClick={() => navigate(`/creator/pdi/${pdiId}/events`)}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-white text-sm font-semibold hover:bg-accent transition-colors"
+          >
+            <Calendar className="w-4 h-4" />
+            Administrar eventos
+          </button>
         </div>
       </div>
 

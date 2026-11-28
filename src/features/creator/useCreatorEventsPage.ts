@@ -1,4 +1,6 @@
-import { getErrorMessage } from '@/utils/errors';
+import { translateApiError } from '@/utils/errors';
+import { showSuccess, showValidationError } from '@/utils/notifications';
+import { useConfirm } from '@/context/useConfirm';
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useUser } from '@/features/user';
@@ -16,6 +18,7 @@ export function useCreatorEventsPage() {
   const { id } = useParams<{ id: string }>();
   const pdiId = id ? parseInt(id) : null;
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const { user, loading: userLoading } = useUser();
 
   // Fetch Data
@@ -31,7 +34,6 @@ export function useCreatorEventsPage() {
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Evento | null>(null);
-  const [eventToDelete, setEventToDelete] = useState<Evento | null>(null);
 
   const events = pdiData?.eventos ?? [];
 
@@ -51,64 +53,75 @@ export function useCreatorEventsPage() {
     setEditingEvent(null);
   };
 
-  // API Logic
-  const handleEventSubmit = async (formData: EventoFormData) => {
-    if (!pdiId || !formData.fecha) {
-      // Esto no debería ocurrir si el formulario se gestiona correctamente, pero es una buena salvaguarda.
-      alert('La fecha es un campo obligatorio.');
-      return false;
-    }
-    setSubmitting(true);
-
-    try {
-      const formatTimestamp = (date: string, timeStr: string) =>
-        `${date} ${timeStr}:00`;
-
-      const payload = {
-        ...formData,
-        horaDesde: formatTimestamp(formData.fecha, formData.horaDesde),
-        horaHasta: formatTimestamp(formData.fecha, formData.horaHasta),
-        tags: formData.tags || [],
-        puntoDeInteres: pdiId,
-      };
-
-      let result;
-      if (editingEvent) {
-        if (editingEvent.id == null) {
-          throw new Error('El evento que se intenta editar no tiene un ID.');
-        }
-        result = await updateEvento(editingEvent.id, payload);
-      } else {
-        result = await createEvento(payload);
-      }
-
-      if (!result.success) {
-        throw new Error(result.error || 'Error al guardar el evento');
-      }
-
-      await refetchPdi();
-      return true; // Indica éxito para que el modal se cierre
-    } catch (err) {
-      alert(getErrorMessage(err));
-      return false; // Indica fallo
-    } finally {
-      setSubmitting(false);
-    }
+  // Goes back to the screen the user came from, or to the creator panel on a direct visit.
+  const goBack = () => {
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/creator');
   };
 
-  const handleDeleteConfirm = async () => {
-    if (eventToDelete == null || eventToDelete.id == null) {
+  // API Logic
+  const handleEventSubmit = async ({
+    fecha,
+    fechaFin,
+    ...formData
+  }: EventoFormData) => {
+    if (!pdiId) return false;
+    setSubmitting(true);
+
+    const formatTimestamp = (date: string, timeStr: string) =>
+      `${date} ${timeStr}:00`;
+
+    const payload = {
+      ...formData,
+      horaDesde: formatTimestamp(fecha, formData.horaDesde),
+      horaHasta: formatTimestamp(fechaFin, formData.horaHasta),
+      tags: formData.tags || [],
+      puntoDeInteres: pdiId,
+    };
+
+    const result = editingEvent
+      ? await updateEvento(editingEvent.id, payload)
+      : await createEvento(payload);
+
+    if (!result.success) {
+      showValidationError(
+        translateApiError(result.error, {
+          fallback: 'Error al guardar el evento',
+          details: result.details,
+        }),
+      );
+      setSubmitting(false);
+      return false; // The form stays open.
+    }
+
+    showSuccess(editingEvent ? 'Evento actualizado' : 'Evento creado');
+    await refetchPdi();
+    setSubmitting(false);
+    return true;
+  };
+
+  const handleDelete = async (evento: Evento) => {
+    const confirmed = await confirm({
+      title: 'Eliminar evento',
+      message: `"${evento.titulo}" se eliminará de forma definitiva y saldrá de las agendas.`,
+      confirmText: 'Eliminar',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
+
+    const result = await deleteEvento(evento.id);
+    if (!result.success) {
+      showValidationError(
+        translateApiError(result.error, {
+          fallback: 'Error al eliminar el evento',
+          details: result.details,
+        }),
+      );
       return;
     }
 
-    try {
-      const res = await deleteEvento(eventToDelete.id);
-      if (!res.success) throw new Error(res.error);
-      await refetchPdi();
-      setEventToDelete(null);
-    } catch (err) {
-      alert(getErrorMessage(err));
-    }
+    showSuccess('Evento eliminado');
+    await refetchPdi();
   };
 
   return {
@@ -119,16 +132,14 @@ export function useCreatorEventsPage() {
     events,
     allTags,
     user,
-    navigate,
+    goBack,
     showModal,
     submitting,
     editingEvent,
-    eventToDelete,
-    setEventToDelete,
     handleOpenCreate,
     handleOpenEdit,
     handleCloseModal,
     handleEventSubmit,
-    handleDeleteConfirm,
+    handleDelete,
   };
 }
