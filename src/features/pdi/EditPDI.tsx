@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pencil, Save, X, MapPin, AlertCircle, Camera } from 'lucide-react';
+import { Pencil, Save, X, MapPin, AlertCircle, Camera, ArrowLeft } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
+import RedirectScreen from '@/components/layout/RedirectScreen';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import { ListadoEventosEditable } from '@/features/eventos';
 import UbicacionModal from '@/features/pdi/UbicacionModal.tsx';
@@ -23,6 +24,8 @@ const EditPDI = () => {
   const {
     pdiId,
     navigate,
+    goBack,
+    user,
     userLoading,
     puedeEditar,
     isAdmin,
@@ -51,7 +54,9 @@ const EditPDI = () => {
     handleSubmit,
   } = useEditPDI();
 
-  if (cargando || userLoading) return <PantallaDeCarga mensaje="Cargando PDI..." />;
+  if (userLoading) return <PantallaDeCarga mensaje="Cargando PDI..." />;
+  if (!user) return <RedirectScreen message="Debes iniciar sesión para editar un punto de interés" />;
+  if (cargando) return <PantallaDeCarga mensaje="Cargando PDI..." />;
   if (!puedeEditar) return <PantallaDeError mensaje="No podés acceder a esta página" error="403" />;
 
   return (
@@ -62,6 +67,15 @@ const EditPDI = () => {
       <div className="relative w-full h-[50vh]">
         <img src={previewUrl} alt={form.nombre} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent dark:from-slate-800 dark:via-black/30 dark:to-transparent" />
+
+        <button
+          type="button"
+          onClick={goBack}
+          className="absolute top-28 left-4 md:left-6 z-10 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/50 hover:bg-black/70 text-white text-xs font-semibold backdrop-blur-sm border border-white/20 transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Volver
+        </button>
 
         {/* Botón cambiar foto */}
         <label className="absolute top-28 right-4 md:right-6 z-10 cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/50 hover:bg-black/70 text-white text-xs font-semibold backdrop-blur-sm border border-white/20 transition-colors">

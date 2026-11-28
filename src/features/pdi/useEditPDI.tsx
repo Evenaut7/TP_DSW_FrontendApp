@@ -7,6 +7,7 @@ import { useUser } from '@/features/user';
 import { useAuthAdmin } from '@/features/auth';
 import type { Tag, Provincia, PDI, User } from '@/types';
 import type Localidad from '../localidades/Localidad.tsx';
+import toast from 'react-hot-toast';
 
 interface PDIEditable extends Omit<PDI, 'tags' | 'privado'> {
   usuario: number;
@@ -78,7 +79,7 @@ export function useEditPDI() {
   const [checkingAccess, setCheckingAccess] = useState(true);
 
   useEffect(() => {
-    if (!pdiId) return;
+    if (!pdiId || userLoading) return; // Checked once, with the session already restored.
     const check = async () => {
       setCheckingAccess(true);
       try {
@@ -92,7 +93,13 @@ export function useEditPDI() {
       }
     };
     check();
-  }, [pdiId]);
+  }, [pdiId, user?.id, userLoading]); // Another account may log in without leaving the page.
+
+  // Goes to the previous screen, or to the point of interest when the page was opened directly.
+  const goBack = () => {
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate(`/pdi/${pdiId}`);
+  };
 
   // ── Cargar PDI al montar ──────────────────────────────────────────────────
   useEffect(() => {
@@ -196,7 +203,8 @@ export function useEditPDI() {
       const payload = { ...result.data, imagen: imagenUrl, lat: latitud, lng: longitud };
       const res = await updatePDI(pdiId!, payload);
       if (!res.success) throw new Error(res.error || 'Error al actualizar');
-      navigate(`/pdi/${pdiId}`);
+      toast.success('Cambios guardados');
+      goBack();
     } catch (e) {
       setSaveError(getErrorMessage(e, 'Error al guardar'));
     } finally {
@@ -211,6 +219,7 @@ export function useEditPDI() {
   return {
     pdiId,
     navigate,
+    goBack,
     user,
     userLoading,
     isAdmin,
