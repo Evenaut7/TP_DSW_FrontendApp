@@ -8,6 +8,7 @@ import {
   CircleUserRound,
   House,
   Sparkles,
+  CalendarDays,
 } from 'lucide-react';
 import { useUser } from '@/features/user';
 import { useAuthAdmin } from '@/features/auth';
@@ -65,6 +66,11 @@ export default function Sidebar({ isOpen, onClose, onOpenAuth }: SidebarProps) {
           <Link to="/map" onClick={handleLinkClick} className="sidebar-link">
             <Map className="w-5 h-5" />
             <span className="font-semibold">Mapa</span>
+          </Link>
+
+          <Link to="/eventos" onClick={handleLinkClick} className="sidebar-link">
+            <CalendarDays className="w-5 h-5" />
+            <span className="font-semibold">Eventos</span>
           </Link>
 
           {/* Opciones solo para usuarios autenticados */}

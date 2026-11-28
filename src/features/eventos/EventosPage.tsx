@@ -1,0 +1,39 @@
+import Navbar from '@/components/layout/Navbar';
+import PageHeader from '@/components/ui/PageHeader';
+import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
+import PantallaDeError from '@/components/ui/PantallaDeError';
+import ProximoEventoCard from './ProximoEventoCard';
+import { useProximosEventos } from './useProximosEventos';
+
+export default function EventosPage() {
+  const { eventos, loading, error } = useProximosEventos();
+
+  if (loading) return <PantallaDeCarga mensaje="eventos" />;
+
+  if (error) return <PantallaDeError mensaje="No se pudieron cargar los eventos" error={error} />;
+
+  return (
+    <div className="page-background">
+      <Navbar />
+
+      <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
+        <PageHeader
+          title="Eventos"
+          summary={`${eventos.length} evento${eventos.length !== 1 ? 's' : ''} en curso o por venir`}
+        />
+
+        {eventos.length === 0 ? (
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+            No hay eventos próximos por el momento.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {eventos.map((evento) => (
+              <ProximoEventoCard key={evento.id} evento={evento} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

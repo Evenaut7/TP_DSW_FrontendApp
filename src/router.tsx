@@ -13,6 +13,7 @@ import { PDIPage, EditPDI, AdminPDIPage } from '@/features/pdi';
 import { CRUDProvincia } from '@/features/provincias';
 import { CrudUsuarios } from '@/features/user';
 import { CreatorDashboard, CreatorEventsPage } from '@/features/creator';
+import { EventosPage } from '@/features/eventos';
 import MapPage from './features/map/MapPage.tsx';
 import HistoriasPage from './features/historias/HistoriasPage.tsx';
 import AgendaPage from './features/agenda/AgendaPage.tsx';
@@ -36,4 +37,5 @@ export const router = createBrowserRouter([
   { path: '/usuarios', element: <CrudUsuarios /> },
   { path: '/pdi/:id/historias', element: <HistoriasPage /> },
   { path: '/agenda', element: <AgendaPage /> },
+  { path: '/eventos', element: <EventosPage /> },
 ]);

@@ -1,0 +1,56 @@
+import { useState } from 'react';
+import { useApiGet } from '@/utils/api';
+import type { Evento, PDI, Tag } from '@/types';
+
+export interface ProximoEvento {
+  id: number;
+  titulo: string;
+  horaDesde: Date;
+  horaHasta: Date;
+  tags: Tag[];
+  puntoDeInteresId: number;
+  /** File name or URL of the point of interest image; empty when it is unknown. */
+  imagen: string;
+}
+
+/**
+ * Events that have not ended yet and are not cancelled, nearest start first.
+ * The events endpoint only returns the point of interest id, so the image is
+ * joined from the points of interest list.
+ */
+export function useProximosEventos() {
+  const eventos = useApiGet<Evento[]>('/api/eventos');
+  const pdis = useApiGet<PDI[]>('/api/puntosDeInteres');
+  // Read once per visit so that rendering stays pure.
+  const [now] = useState(() => Date.now());
+
+  const imagenes = new Map(pdis.data?.map((pdi) => [pdi.id, pdi.imagen]));
+
+  const proximos: ProximoEvento[] = (eventos.data ?? [])
+    .flatMap((evento) => {
+      const { puntoDeInteres } = evento;
+      const puntoDeInteresId = typeof puntoDeInteres === 'object' ? puntoDeInteres.id : puntoDeInteres;
+      const horaHasta = new Date(evento.horaHasta);
+
+      if (puntoDeInteresId === undefined || evento.estado === 'Cancelado' || !(horaHasta.getTime() > now)) {
+        return [];
+      }
+
+      return {
+        id: evento.id,
+        titulo: evento.titulo,
+        horaDesde: new Date(evento.horaDesde),
+        horaHasta,
+        tags: (evento.tags ?? []).filter((tag) => typeof tag === 'object'),
+        puntoDeInteresId,
+        imagen: imagenes.get(puntoDeInteresId) ?? '',
+      };
+    })
+    .sort((a, b) => a.horaDesde.getTime() - b.horaDesde.getTime());
+
+  return {
+    eventos: proximos,
+    loading: eventos.loading || pdis.loading,
+    error: eventos.error ?? pdis.error,
+  };
+}

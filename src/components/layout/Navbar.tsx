@@ -18,6 +18,7 @@ import {
   Menu,
   Sparkles,
   ChevronDown,
+  CalendarDays,
 } from 'lucide-react';
 
 // ── Dropdown genérico ─────────────────────────────────────────────────────────
@@ -108,11 +109,14 @@ const Navbar = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // The creator has one more long link, which wraps on narrower desktop widths.
+  const desktopMinWidth = user?.tipo === 'creador' ? 1050 : 951;
+
   return (
     <>
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      {width > 950 ? (
+      {width >= desktopMinWidth ? (
         /* Desktop */
         <nav className="navbar fixed top-6 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[1100px]">
           <div className="px-4 flex items-center gap-2">
@@ -126,6 +130,9 @@ const Navbar = () => {
             <div className="navRight gap-3">
               <Link className="fw-semibold navLetters" to="/map">
                 Mapa <Map />
+              </Link>
+              <Link className="fw-semibold navLetters" to="/eventos">
+                Eventos <CalendarDays />
               </Link>
               <Link className="fw-semibold navLetters" to="/agenda">
                 Agenda <Notebook />
@@ -171,6 +178,9 @@ const Navbar = () => {
             <div className="navRight gap-3">
               <Link className="fw-semibold navLetters" to="/map">
                 Mapa <Map />
+              </Link>
+              <Link className="fw-semibold navLetters" to="/eventos">
+                Eventos <CalendarDays />
               </Link>
               <div className="px-4">
                 <button
