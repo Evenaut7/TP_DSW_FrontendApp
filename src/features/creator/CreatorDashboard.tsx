@@ -6,7 +6,6 @@ import ResultModal from '@/components/modals/ResultModal';
 import PDIListItem from '@/components/PDI/PDIListItem';
 import CreatorPDIModal from '@/features/creator/CreatorPDIModal';
 import { useCreatorDashboard } from '@/features/creator/useCreatorDashboard';
-import DeletePDIConfirmationModal from '@/features/creator/DeletePDIConfirmationModal';
 
 export default function CreatorDashboard() {
   const {
@@ -15,20 +14,17 @@ export default function CreatorDashboard() {
     loading,
     error,
     showPDIModal,
-    pdiToDelete,
     showResult,
     resultSuccess,
     resultMessage,
     submittingPDI,
     handlePDISubmit,
-    confirmDeletePDI,
     handleDeleteClick,
     handleCreatePDI,
     handleEditPDI,
     handleAddEvent,
     closePDIModal,
     closeResultModal,
-    cancelDeletePDI,
   } = useCreatorDashboard();
 
   // Redirect if not logged in
@@ -128,14 +124,6 @@ export default function CreatorDashboard() {
         message={resultMessage}
         onClose={closeResultModal}
       />
-
-      {pdiToDelete && (
-        <DeletePDIConfirmationModal
-          pdi={pdiToDelete}
-          onConfirm={confirmDeletePDI}
-          onCancel={cancelDeletePDI}
-        />
-      )}
     </div>
   );
 }

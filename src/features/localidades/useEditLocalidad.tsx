@@ -1,26 +1,15 @@
-import { useConfirm } from '@/context/useConfirm';
+import toast from 'react-hot-toast';
+import { usePDIDeletion } from '@/features/pdi/usePDIDeletion';
 import { getErrorMessage, translateApiError } from '@/utils/errors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { API_BASE_URL, createPDI, uploadImage, useApiGet, updateLocalidad } from '@/utils/api';
+import { API_BASE_URL, createPDI, uploadImage, useApiGet, updateLocalidad, withUniqueName } from '@/utils/api';
 import type { PDI as PDIType, Provincia, Localidad, User } from '@/types';
 import { useAuthAdmin } from '@/features/auth';
 import type { PDIFormData } from '@/features/creator/CreatorPDIModal';
 
-async function deleteImage(filename: string) {
-  if (!filename) return;
-  try {
-    await fetch(`${API_BASE_URL}/api/imagenes/${filename}`, {
-      method: 'DELETE',
-      credentials: 'include',
-    });
-  } catch {
-    // silencioso
-  }
-}
-
 export function useEditLocalidad() {
-  const confirm = useConfirm();
+  const deletePoint = usePDIDeletion();
   const { id } = useParams<{ id: string }>();
   const localidadId = id ? parseInt(id, 10) : null;
   const navigate = useNavigate();
@@ -142,7 +131,7 @@ export function useEditLocalidad() {
 
       if (imagenFile instanceof File) {
         const fd = new FormData();
-        fd.append('imagen', imagenFile);
+        fd.append('imagen', withUniqueName(imagenFile));
         const imagenAnterior = localidad.imagen;
         const uploadRes = await fetch(
           imagenAnterior ? `${API_BASE_URL}/api/imagenes/${imagenAnterior}` : `${API_BASE_URL}/api/imagenes`,
@@ -215,29 +204,13 @@ export function useEditLocalidad() {
   };
 
   const handleDeletePDI = async (deletedPdi: PDIType) => {
-    const confirmed = await confirm({
-      title: 'Eliminar punto de interés',
-      message: `¿Estás seguro que querés eliminar el PDI "${deletedPdi.nombre}"?`,
-      confirmText: 'Eliminar',
-      variant: 'danger',
-    });
-    if (!confirmed) return;
-    try {
-      await deleteImage(deletedPdi.imagen);
-      const res = await fetch(`${API_BASE_URL}/api/puntosDeInteres/${deletedPdi.id}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => null);
-        throw new Error(errJson?.message ?? 'Error al eliminar PDI');
-      }
-      setLocalidad((prev) =>
-        prev ? { ...prev, puntosDeInteres: prev.puntosDeInteres?.filter((x) => x.id !== deletedPdi.id) } : prev,
-      );
-    } catch (err) {
-      alert(getErrorMessage(err, 'Error al eliminar PDI'));
-    }
+    const result = await deletePoint(deletedPdi);
+    if (result.status === 'failed') toast.error(result.message);
+    if (result.status !== 'deleted') return;
+    setLocalidad((prev) =>
+      prev ? { ...prev, puntosDeInteres: prev.puntosDeInteres?.filter((x) => x.id !== deletedPdi.id) } : prev,
+    );
+    toast.success('PDI eliminado correctamente');
   };
 
   const handleAddEvent = (pdi: PDIType) => navigate(`/creator/pdi/${pdi.id}/events`);

@@ -402,7 +402,7 @@ export async function uploadImage(
   imagenAnterior?: string, // nombre del archivo a reemplazar (sin path)
 ): Promise<ApiResponse<{ filename?: string; nombreArchivo?: string }>> {
   const formData = new FormData();
-  formData.append('imagen', file);
+  formData.append('imagen', withUniqueName(file));
 
   const url = imagenAnterior ? `${API_BASE_URL}/api/imagenes/${imagenAnterior}` : `${API_BASE_URL}/api/imagenes`;
   const method = imagenAnterior ? 'PUT' : 'POST';
@@ -482,4 +482,15 @@ export async function deleteImage(filename: string): Promise<void> {
   } catch {
     // Ignored on purpose.
   }
+}
+
+/**
+ * Copy of the file under a name no other upload has. The backend stores files by their
+ * original name, so two "photo.jpg" would overwrite each other and share one file.
+ */
+export function withUniqueName(file: File): File {
+  const extension = /\.([a-z0-9]+)$/i.exec(file.name)?.[1].toLowerCase() ?? file.type.split('/')[1] ?? 'jpg';
+  // Not crypto.randomUUID: it is unavailable when the app is opened over plain HTTP from another device.
+  const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return new File([file], `${unique}.${extension}`, { type: file.type });
 }

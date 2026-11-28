@@ -62,7 +62,8 @@ export default function ConfirmDialog({
           </button>
           <button
             type="button"
-            onClick={onConfirm}
+            // The second click of a double click must not accept a dialog that has just replaced another.
+            onClick={(e) => e.detail < 2 && onConfirm()}
             className={`px-4 py-2 text-white rounded-lg font-medium ${isDanger ? 'bg-red-600 hover:bg-red-700' : 'bg-primary hover:bg-accent'}`}
           >
             {confirmText}

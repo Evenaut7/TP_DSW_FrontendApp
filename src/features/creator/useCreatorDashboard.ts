@@ -3,21 +3,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '@/features/user';
 import { useCreatorPDI } from '@/features/creator/useCreatorPDI';
-import { uploadImage, createPDI, updatePDI, deletePDI, API_BASE_URL } from '@/utils/api';
+import { uploadImage, createPDI, updatePDI } from '@/utils/api';
 import type { PDI } from '@/types';
 import type { PDIFormData } from '@/features/creator/CreatorPDIModal';
-
-async function deleteImage(filename: string) {
-  if (!filename) return;
-  try {
-    await fetch(`${API_BASE_URL}/api/imagenes/${filename}`, {
-      method: 'DELETE',
-      credentials: 'include',
-    });
-  } catch {
-    // Best-effort cleanup: a failed image delete must not block the main flow.
-  }
-}
+import { usePDIDeletion } from '@/features/pdi/usePDIDeletion';
 
 export function useCreatorDashboard() {
   const navigate = useNavigate();
@@ -26,7 +15,7 @@ export function useCreatorDashboard() {
 
   const [showPDIModal, setShowPDIModal] = useState(false);
   const [editingPDI, setEditingPDI] = useState<PDI | null>(null);
-  const [pdiToDelete, setPdiToDelete] = useState<PDI | null>(null);
+  const deletePoint = usePDIDeletion();
   const [showResult, setShowResult] = useState(false);
   const [resultSuccess, setResultSuccess] = useState(false);
   const [resultMessage, setResultMessage] = useState('');
@@ -84,37 +73,16 @@ export function useCreatorDashboard() {
     }
   };
 
-  const confirmDeletePDI = async () => {
-    if (!pdiToDelete) return;
-    const pdi = pdiToDelete;
-    setPdiToDelete(null);
-
-    try {
-      // 1. Borrar imagen del servidor antes de eliminar el PDI
-      await deleteImage(pdi.imagen);
-
-      // 2. Eliminar el PDI
-      const result = await deletePDI(pdi.id);
-
-      if (!result.success) {
-        setResultSuccess(false);
-        setResultMessage(result.error || 'Error al eliminar el PDI');
-        setShowResult(true);
-        return;
-      }
-
-      setResultSuccess(true);
-      setResultMessage('PDI eliminado correctamente');
-      setShowResult(true);
-      await refetch();
-    } catch (err) {
-      setResultSuccess(false);
-      setResultMessage(err instanceof Error ? err.message : 'Error desconocido');
-      setShowResult(true);
-    }
+  const handleDeleteClick = async (pdi: PDI) => {
+    const result = await deletePoint(pdi);
+    if (result.status === 'cancelled') return;
+    const deleted = result.status === 'deleted';
+    setResultSuccess(deleted);
+    setResultMessage(result.status === 'failed' ? result.message : 'PDI eliminado correctamente');
+    setShowResult(true);
+    if (deleted) await refetch();
   };
 
-  const handleDeleteClick = (pdi: PDI) => setPdiToDelete(pdi);
   const handleCreatePDI = () => {
     setEditingPDI(null);
     setShowPDIModal(true);
@@ -135,7 +103,6 @@ export function useCreatorDashboard() {
     setEditingPDI(null);
   };
   const closeResultModal = () => setShowResult(false);
-  const cancelDeletePDI = () => setPdiToDelete(null);
 
   return {
     user,
@@ -144,19 +111,16 @@ export function useCreatorDashboard() {
     error,
     showPDIModal,
     editingPDI,
-    pdiToDelete,
     showResult,
     resultSuccess,
     resultMessage,
     submittingPDI,
     handlePDISubmit,
-    confirmDeletePDI,
     handleDeleteClick,
     handleCreatePDI,
     handleEditPDI,
     handleAddEvent,
     closePDIModal,
     closeResultModal,
-    cancelDeletePDI,
   };
 }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useConfirm } from '@/context/useConfirm';
 import type { PDIFormData } from '@/features/creator/CreatorPDIModal';
-import { apiGet, createPDI, deleteImage, deletePDI, uploadImage, useApiGet } from '@/utils/api';
+import { apiGet, createPDI, uploadImage, useApiGet } from '@/utils/api';
 import { getErrorMessage, translateApiError } from '@/utils/errors';
 import type { Localidad, PDI, Provincia, User } from '@/types';
+import { usePDIDeletion } from './usePDIDeletion';
 
 const PDI_ENDPOINT = '/api/puntosDeInteres';
 
@@ -24,7 +24,7 @@ function missingFields(form: PDIFormData): string[] {
 
 /** Every point of interest, with the data the admin needs to filter, create and delete them. */
 export function useAdminPDIs() {
-  const confirm = useConfirm();
+  const deletePoint = usePDIDeletion();
   const { data, loading, error } = useApiGet<PDI[]>(PDI_ENDPOINT);
   const { data: localidades } = useApiGet<Localidad[]>('/api/localidades');
   const { data: usuarios } = useApiGet<NonNullable<User>[]>('/api/usuarios');
@@ -80,21 +80,9 @@ export function useAdminPDIs() {
   };
 
   const handleDelete = async (pdi: PDI) => {
-    const confirmed = await confirm({
-      title: 'Eliminar punto de interés',
-      message: `¿Estás seguro que querés eliminar el PDI "${pdi.nombre}"?`,
-      confirmText: 'Eliminar',
-      variant: 'danger',
-    });
-    if (!confirmed) return;
-
-    const result = await deletePDI(pdi.id);
-    if (!result.success) {
-      toast.error(translateApiError(result.error, { fallback: 'Error al eliminar el PDI' }));
-      return;
-    }
-    // The image goes last, so a rejected delete does not leave the point without it.
-    await deleteImage(pdi.imagen);
+    const result = await deletePoint(pdi);
+    if (result.status === 'failed') toast.error(result.message);
+    if (result.status !== 'deleted') return;
     setPdis((prev) => prev.filter((p) => p.id !== pdi.id));
     toast.success('PDI eliminado correctamente');
   };
