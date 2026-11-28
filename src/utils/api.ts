@@ -30,6 +30,8 @@ type ApiResponse<T = unknown> = {
   error?: string;
   /** Technical detail sent by the backend next to `message` (e.g. the raw DB error). Not for display. */
   details?: string;
+  /** Field-level messages the backend lists next to `message` (e.g. duplicated user data). */
+  errors?: string[];
 };
 
 // ==================== REFRESH TOKEN ====================
@@ -136,6 +138,7 @@ async function apiFetch<T = unknown>(endpoint: string, options: FetchOptions = {
         error: errorMessage,
         // `message` wins as the display text; keep the backend's `error` so callers can still classify DB errors.
         details: typeof data?.error === 'string' ? data.error : undefined,
+        errors: Array.isArray(data?.errors) ? data.errors : undefined,
       };
     }
 
