@@ -34,7 +34,7 @@ async function apiFetch(url: string, options?: RequestInit) {
 // ── Schema de validación (espejo del backend) ─────────────────────────────────
 const historiaSchema = z.object({
   titulo: z.string().min(1, 'El título no puede estar vacío').max(255, 'Máximo 255 caracteres'),
-  descripcion: z.string().min(1, 'La descripción no puede estar vacía').max(1024, 'Máximo 1024 caracteres'),
+  descripcion: z.string().min(1, 'La descripción no puede estar vacía').max(255, 'Máximo 255 caracteres'),
   fechaDesde: z
     .string()
     .min(1, 'La fecha desde es obligatoria')
@@ -205,7 +205,8 @@ export function useHistoriaCRUD(pdiId: number, onSuccess: () => void) {
         titulo: form.titulo.trim(),
         descripcion: form.descripcion.trim(),
         fechaDesde: form.fechaDesde,
-        ...(form.fechaHasta ? { fechaHasta: form.fechaHasta } : {}),
+        // On edit an empty end date is sent as null, otherwise the stored one would be kept.
+        ...(form.fechaHasta ? { fechaHasta: form.fechaHasta } : editingId ? { fechaHasta: null } : {}),
         ...(imagenNombre ? { imagen: imagenNombre } : {}),
         puntoDeInteres: pdiId,
       };
@@ -236,8 +237,9 @@ export function useHistoriaCRUD(pdiId: number, onSuccess: () => void) {
     });
     if (!confirmed) return;
     try {
-      if (imagen) await deleteImage(imagen);
       await apiFetch(`${API}/${id}`, { method: 'DELETE' });
+      // Only once the story is gone: a failed deletion must keep its image.
+      if (imagen) await deleteImage(imagen);
       showSuccess('Historia eliminada correctamente');
       onSuccess();
     } catch (e) {

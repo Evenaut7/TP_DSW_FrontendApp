@@ -73,10 +73,14 @@ function HistoriaForm({
           name="descripcion"
           value={form.descripcion}
           onChange={onChange}
+          maxLength={255}
           rows={4}
           className={`${inputCls} ${fieldErrors.descripcion ? 'border-red-400' : ''}`}
           placeholder="Contá la historia..."
         />
+        <span className="block text-right text-xs text-slate-500 dark:text-slate-400">
+          {form.descripcion.length}/255
+        </span>
         {fe('descripcion')}
       </div>
       <div className="grid grid-cols-2 gap-4">
