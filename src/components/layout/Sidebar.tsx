@@ -1,18 +1,20 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   X,
   Map,
-  Notebook,
-  Star,
   Settings,
   CircleUserRound,
   House,
-  Sparkles,
   CalendarDays,
+  ChevronUp,
+  LogOut,
 } from 'lucide-react';
 import { useUser } from '@/features/user';
 import { useAuthAdmin } from '@/features/auth';
 import { ADMIN_LINKS } from './adminLinks';
+import { userLinks } from './userLinks';
+import UserAvatar from './UserAvatar';
 import '@/styles/homepage.css';
 
 interface SidebarProps {
@@ -24,6 +26,7 @@ interface SidebarProps {
 export default function Sidebar({ isOpen, onClose, onOpenAuth }: SidebarProps) {
   const { user, logout } = useUser();
   const { isAdmin } = useAuthAdmin();
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const handleLinkClick = () => {
     onClose(); // Auto-close on link click
@@ -73,41 +76,6 @@ export default function Sidebar({ isOpen, onClose, onOpenAuth }: SidebarProps) {
             <span className="font-semibold">Eventos</span>
           </Link>
 
-          {/* Opciones solo para usuarios autenticados */}
-          {user && (
-            <>
-              <Link
-                to="/agenda"
-                onClick={handleLinkClick}
-                className="sidebar-link"
-              >
-                <Notebook className="w-5 h-5" />
-                <span className="font-semibold">Agenda</span>
-              </Link>
-
-              <Link
-                to="/favoritos"
-                onClick={handleLinkClick}
-                className="sidebar-link"
-              >
-                <Star className="w-5 h-5" />
-                <span className="font-semibold">Favoritos</span>
-              </Link>
-
-              {/* Creator Panel */}
-              {user.tipo === 'creador' && (
-                <Link
-                  to="/creator"
-                  onClick={handleLinkClick}
-                  className="sidebar-link"
-                >
-                  <Sparkles className="w-5 h-5" />
-                  <span className="font-semibold">Mi Panel Creador</span>
-                </Link>
-              )}
-            </>
-          )}
-
           {/* Admin Section */}
           {user && isAdmin && (
             <>
@@ -134,27 +102,41 @@ export default function Sidebar({ isOpen, onClose, onOpenAuth }: SidebarProps) {
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
           {user ? (
             <div className="space-y-2">
-              <div className="flex items-center gap-3 px-4 py-2 text-slate-700 dark:text-slate-300">
-                <CircleUserRound className="w-5 h-5" />
-                <span className="font-semibold text-sm">
-                  {user.nombre ?? user.gmail}
-                </span>
-              </div>
-              <Link
-                to="/perfil"
-                onClick={handleLinkClick}
-                className="sidebar-admin-link"
-              >
-                Ver perfil
-              </Link>
+              {accountOpen && (
+                <div id="sidebar-account" className="max-h-[45vh] overflow-y-auto space-y-1">
+                  {userLinks(user).map(({ to, label, icon: Icon }) => (
+                    <Link key={to} to={to} onClick={handleLinkClick} className="sidebar-link">
+                      <Icon className="w-5 h-5" />
+                      <span className="font-semibold">{label}</span>
+                    </Link>
+                  ))}
+                  <Link to="/perfil" onClick={handleLinkClick} className="sidebar-link">
+                    <CircleUserRound className="w-5 h-5" />
+                    <span className="font-semibold">Perfil</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await logout();
+                      handleLinkClick();
+                    }}
+                    className="sidebar-link w-full bg-transparent border-0 text-left"
+                  >
+                    <LogOut className="w-5 h-5" />
+                    <span className="font-semibold">Cerrar sesión</span>
+                  </button>
+                </div>
+              )}
               <button
-                onClick={async () => {
-                  await logout();
-                  handleLinkClick();
-                }}
-                className="block w-full text-left px-4 py-2 text-sm text-danger transition-colors"
+                type="button"
+                onClick={() => setAccountOpen((open) => !open)}
+                aria-expanded={accountOpen}
+                aria-controls="sidebar-account"
+                className="flex w-full items-center gap-3 px-2 py-2 rounded-lg bg-transparent border-0 text-left text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                Cerrar sesión
+                <UserAvatar name={user.nombre ?? user.gmail} />
+                <span className="flex-1 min-w-0 truncate font-semibold text-sm">{user.nombre ?? user.gmail}</span>
+                <ChevronUp className={`w-4 h-4 shrink-0 transition-transform ${accountOpen ? 'rotate-180' : ''}`} />
               </button>
             </div>
           ) : (

@@ -4,16 +4,16 @@ import { useState, useEffect, useRef } from 'react';
 import { useUser } from '@/features/user';
 import { useAuthAdmin, useAuthPrompt } from '@/features/auth';
 import { ADMIN_LINKS } from './adminLinks';
+import { userLinks } from './userLinks';
+import UserAvatar from './UserAvatar';
 import Sidebar from '@/components/layout/Sidebar';
 import ThemeToggle from '@/components/layout/ThemeToggle';
 import {
   Map,
-  Notebook,
-  Star,
   CircleUserRound,
+  LogOut,
   Settings,
   Menu,
-  Sparkles,
   ChevronDown,
   CalendarDays,
 } from 'lucide-react';
@@ -22,10 +22,13 @@ import {
 function NavDropdown({
   label,
   icon,
+  ariaLabel,
   children,
 }: {
-  label: string;
-  icon: React.ReactNode;
+  label: React.ReactNode;
+  icon?: React.ReactNode;
+  /** Accessible name when the label is not text. */
+  ariaLabel?: string;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -46,6 +49,8 @@ function NavDropdown({
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
+        aria-label={ariaLabel}
+        aria-expanded={open}
         className="navLetters flex items-center gap-1 bg-transparent border-0 cursor-pointer p-0"
       >
         {label}
@@ -56,7 +61,10 @@ function NavDropdown({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-100 dark:border-slate-700 p-1.5 z-50">
+        <div
+          // Choosing an option closes the menu, even when it leads to the current page.
+          onClick={() => setOpen(false)}
+          className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-100 dark:border-slate-700 p-1.5 z-50">
           {children}
         </div>
       )}
@@ -103,14 +111,9 @@ const Navbar = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // The creator has one more long link, which wraps on narrower desktop widths.
-  const desktopMinWidth = user?.tipo === 'creador' ? 1050 : 951;
-
   return (
     <>
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
-      {width >= desktopMinWidth ? (
+      {width > 950 ? (
         /* Desktop */
         <nav className="navbar fixed top-6 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[1100px]">
           <div className="px-4 flex items-center gap-2">
@@ -128,19 +131,6 @@ const Navbar = () => {
               <Link className="fw-semibold navLetters" to="/eventos">
                 Eventos <CalendarDays />
               </Link>
-              <Link className="fw-semibold navLetters" to="/agenda">
-                Agenda <Notebook />
-              </Link>
-              <Link className="fw-semibold navLetters" to="/favoritos">
-                Favoritos <Star />
-              </Link>
-
-              {user.tipo === 'creador' && (
-                <Link className="fw-semibold navLetters" to="/creator">
-                  Mi Panel Creador <Sparkles />
-                </Link>
-              )}
-
               {isAdmin && (
                 <NavDropdown
                   label="Gestión"
@@ -155,15 +145,28 @@ const Navbar = () => {
               )}
 
               <NavDropdown
-                label={user.nombre ?? user.gmail ?? 'Usuario'}
-                icon={<CircleUserRound className="w-4 h-4" />}
+                label={<UserAvatar name={user.nombre ?? user.gmail} />}
+                ariaLabel={`Menú de ${user.nombre ?? user.gmail ?? 'usuario'}`}
               >
-                <DropdownLink to="/perfil">Perfil</DropdownLink>
+                <p className="px-4 py-2 mb-1 text-sm font-bold break-words text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700">
+                  {user.nombre ?? user.gmail}
+                </p>
+                {userLinks(user).map(({ to, label, icon: Icon }) => (
+                  <DropdownLink key={to} to={to}>
+                    <Icon className="w-4 h-4 mr-2 shrink-0" />
+                    {label}
+                  </DropdownLink>
+                ))}
+                <DropdownLink to="/perfil">
+                  <CircleUserRound className="w-4 h-4 mr-2 shrink-0" />
+                  Perfil
+                </DropdownLink>
                 <DropdownLink
                   onClick={async () => {
                     await logout();
                   }}
                 >
+                  <LogOut className="w-4 h-4 mr-2 shrink-0" />
                   Cerrar sesión
                 </DropdownLink>
               </NavDropdown>
