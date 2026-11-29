@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus, MapPin } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import RedirectScreen from '@/components/layout/RedirectScreen';
 import PDIListItem from '@/components/PDI/PDIListItem';
@@ -41,7 +41,7 @@ export default function AdminPDIPage() {
 
       <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
         <PageHeader
-          title="Puntos de Interés"
+          title="Puntos de Interés" icon={MapPin}
           summary={pdis.length === 1 ? '1 punto de interés registrado' : `${pdis.length} puntos de interés registrados`}
           matches={filtrados.length !== pdis.length ? filtrados.length : undefined}
         >

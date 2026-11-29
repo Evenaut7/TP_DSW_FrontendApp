@@ -1,13 +1,5 @@
 import { useState, useEffect } from 'react';
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  Check,
-  X,
-  ChevronDown,
-  ChevronUp,
-} from 'lucide-react';
+import { Plus, Pencil, Trash2, Check, X, ChevronDown, ChevronUp, Tags as TagsIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
 import { useTagCRUD } from '@/features/tags';
@@ -257,7 +249,7 @@ function TagsPage() {
 
       <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
         <PageHeader
-          title="Tags"
+          title="Tags" icon={TagsIcon}
           summary={`${tags.length} tags registrados`}
           matches={tagsFiltrados.length !== tags.length ? tagsFiltrados.length : undefined}
         >

@@ -1,4 +1,4 @@
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus, Loader2, Sparkles } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import RedirectScreen from '@/components/layout/RedirectScreen';
 import PageHeader from '@/components/ui/PageHeader';
@@ -56,7 +56,7 @@ export default function CreatorDashboard() {
       <Navbar />
 
       <main className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
-        <PageHeader title="Mi Panel de Creador" summary="Gestiona tus puntos de interés y eventos">
+        <PageHeader title="Mi Panel de Creador" icon={Sparkles} summary="Gestiona tus puntos de interés y eventos">
           <button
             onClick={handleCreatePDI}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-semibold transition-colors whitespace-nowrap"

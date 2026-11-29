@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react';
 import { useUser } from '@/features/user';
 import Navbar from '@/components/layout/Navbar';
 import RedirectScreen from '@/components/layout/RedirectScreen';
@@ -39,7 +40,7 @@ function FavoritosPage() {
             <Navbar />
             <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
                 <PageHeader
-                    title="Favoritos"
+                    title="Favoritos" icon={Star}
                     summary={`${cantidad} punto${plural} de interés guardado${plural}`}
                 />
                 <ListadoPDI pdis={favoritosPDIs} />

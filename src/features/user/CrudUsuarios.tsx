@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Pencil, Trash2, UserPlus } from 'lucide-react';
+import { Pencil, Trash2, UserPlus, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Navbar from '@/components/layout/Navbar';
 import { useAuthAdmin } from '@/features/auth';
@@ -197,7 +197,7 @@ const CrudUsuarios = () => {
                 className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6"
             >
                 <PageHeader
-                    title="Usuarios"
+                    title="Usuarios" icon={Users}
                     summary={`${listaUsuarios.length} usuarios registrados`}
                     matches={usuariosFiltrados.length !== listaUsuarios.length ? usuariosFiltrados.length : undefined}
                 >

@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react';
 import { useState } from 'react';
 import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/ui/PageHeader';
@@ -21,7 +22,7 @@ export default function EventosPage() {
 
       <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
         <PageHeader
-          title="Eventos"
+          title="Eventos" icon={CalendarDays}
           summary={`${eventos.length} evento${eventos.length !== 1 ? 's' : ''} en curso o por venir`}
         />
 

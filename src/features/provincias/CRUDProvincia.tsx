@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Pencil, Trash2, MapPin, Check, X } from 'lucide-react';
+import { Plus, Pencil, Trash2, MapPin, Check, X, Map as MapIcon } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import { useProvinciaCRUD } from '@/features/provincias';
 import type { Provincia } from '@/types';
@@ -57,7 +57,7 @@ function CRUDProvincia() {
 
       <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
         <PageHeader
-          title="Provincias"
+          title="Provincias" icon={MapIcon}
           summary={`${provincias.length} provincias registradas`}
           matches={provinciasFiltradas.length !== provincias.length ? provinciasFiltradas.length : undefined}
         >
