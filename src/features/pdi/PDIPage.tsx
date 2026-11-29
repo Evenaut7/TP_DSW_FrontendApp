@@ -3,6 +3,7 @@ import Estrellas from '@/components/ui/Estrellas';
 import { useParams, Link } from 'react-router-dom';
 import { useApiGetById, addFavorito, removeFavorito, getImageUrl } from '@/utils/api';
 import { useUser } from '@/features/user';
+import { useAuthPrompt } from '@/features/auth';
 import { useState, useEffect } from 'react';
 import ResultModal from '@/components/modals/ResultModal';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
@@ -17,6 +18,7 @@ const PDIPage = () => {
   const { id } = useParams<{ id: string }>();
   const pdiId = id ? parseInt(id) : null;
   const { user, refreshUser } = useUser();
+  const { openLogin } = useAuthPrompt();
   const [loadingFavorito, setLoadingFavorito] = useState(false);
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -27,11 +29,16 @@ const PDIPage = () => {
   const [localEsFavorito, setLocalEsFavorito] = useState(false);
 
   useEffect(() => {
-    if (user && pdiId) setLocalEsFavorito(user.favoritos?.some((fav) => fav.id === pdiId) || false);
+    // Also clears the mark when the session ends.
+    setLocalEsFavorito(user?.favoritos?.some((fav) => fav.id === pdiId) || false);
   }, [user, pdiId]);
 
   const handleToggleFavorito = async () => {
-    if (!pdiId || !user) return;
+    if (!pdiId) return;
+    if (!user) {
+      openLogin();
+      return;
+    }
     setLoadingFavorito(true);
     if (localEsFavorito) {
       const result = await removeFavorito(pdiId);
@@ -149,7 +156,7 @@ const PDIPage = () => {
 
               <button
                 onClick={handleToggleFavorito}
-                disabled={loadingFavorito || !user}
+                disabled={loadingFavorito}
                 className={`col-span-1 h-11 px-5 rounded-full font-semibold border transition-all flex items-center justify-center gap-1.5 text-sm
                   ${
                     localEsFavorito
