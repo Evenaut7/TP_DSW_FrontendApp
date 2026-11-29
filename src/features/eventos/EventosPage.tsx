@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import Navbar from '@/components/layout/Navbar';
 import PageHeader from '@/components/ui/PageHeader';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import PantallaDeError from '@/components/ui/PantallaDeError';
+import EventoDetalleModal from './EventoDetalleModal';
 import ProximoEventoCard from './ProximoEventoCard';
-import { useProximosEventos } from './useProximosEventos';
+import { useProximosEventos, type ProximoEvento } from './useProximosEventos';
 
 export default function EventosPage() {
   const { eventos, loading, error } = useProximosEventos();
+  const [seleccionado, setSeleccionado] = useState<ProximoEvento | null>(null);
 
   if (loading) return <PantallaDeCarga mensaje="eventos" />;
 
@@ -29,11 +32,13 @@ export default function EventosPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {eventos.map((evento) => (
-              <ProximoEventoCard key={evento.id} evento={evento} />
+              <ProximoEventoCard key={evento.id} evento={evento} onSelect={() => setSeleccionado(evento)} />
             ))}
           </div>
         )}
       </div>
+
+      {seleccionado && <EventoDetalleModal evento={seleccionado} onClose={() => setSeleccionado(null)} />}
     </div>
   );
 }

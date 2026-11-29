@@ -5,18 +5,21 @@ import type { Evento, PDI, Tag } from '@/types';
 export interface ProximoEvento {
   id: number;
   titulo: string;
+  descripcion: string;
   horaDesde: Date;
   horaHasta: Date;
   tags: Tag[];
   puntoDeInteresId: number;
+  /** Name of the point of interest; empty when it is unknown. */
+  lugar: string;
   /** File name or URL of the point of interest image; empty when it is unknown. */
   imagen: string;
 }
 
 /**
  * Events that have not ended yet and are not cancelled, nearest start first.
- * The events endpoint only returns the point of interest id, so the image is
- * joined from the points of interest list.
+ * The events endpoint only returns the point of interest id, so its name and
+ * image are joined from the points of interest list.
  */
 export function useProximosEventos() {
   const eventos = useApiGet<Evento[]>('/api/eventos');
@@ -24,7 +27,7 @@ export function useProximosEventos() {
   // Read once per visit so that rendering stays pure.
   const [now] = useState(() => Date.now());
 
-  const imagenes = new Map(pdis.data?.map((pdi) => [pdi.id, pdi.imagen]));
+  const puntos = new Map(pdis.data?.map((pdi) => [pdi.id, pdi]));
 
   const proximos: ProximoEvento[] = (eventos.data ?? [])
     .flatMap((evento) => {
@@ -39,11 +42,13 @@ export function useProximosEventos() {
       return {
         id: evento.id,
         titulo: evento.titulo,
+        descripcion: evento.descripcion,
         horaDesde: new Date(evento.horaDesde),
         horaHasta,
         tags: (evento.tags ?? []).filter((tag) => typeof tag === 'object'),
         puntoDeInteresId,
-        imagen: imagenes.get(puntoDeInteresId) ?? '',
+        lugar: puntos.get(puntoDeInteresId)?.nombre ?? '',
+        imagen: puntos.get(puntoDeInteresId)?.imagen ?? '',
       };
     })
     .sort((a, b) => a.horaDesde.getTime() - b.horaDesde.getTime());

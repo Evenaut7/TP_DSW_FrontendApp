@@ -1,23 +1,24 @@
-import { Link } from 'react-router-dom';
 import { Calendar, Clock } from 'lucide-react';
 import { getImageUrl } from '@/utils/api';
 import eventoStock from '@/assets/images/eventoStock.jpg';
+import { formatoEvento } from './formatoEvento';
 import type { ProximoEvento } from './useProximosEventos';
 
-const formatDate = (date: Date) =>
-  date.toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+interface ProximoEventoCardProps {
+  evento: ProximoEvento;
+  onSelect: () => void;
+}
 
-const formatTime = (date: Date) =>
-  date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-
-export default function ProximoEventoCard({ evento }: { evento: ProximoEvento }) {
-  const { titulo, horaDesde, horaHasta, tags, imagen, puntoDeInteresId } = evento;
-  const endsAnotherDay = horaDesde.toDateString() !== horaHasta.toDateString();
+export default function ProximoEventoCard({ evento, onSelect }: ProximoEventoCardProps) {
+  const { titulo, tags, imagen } = evento;
+  const { fecha, horario } = formatoEvento(evento);
 
   return (
-    <Link
-      to={`/pdi/${puntoDeInteresId}`}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md no-underline transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-haspopup="dialog"
+      className="group flex flex-col overflow-hidden text-left rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md no-underline transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
     >
       <img
         src={imagen ? getImageUrl(imagen) : eventoStock}
@@ -52,19 +53,14 @@ export default function ProximoEventoCard({ evento }: { evento: ProximoEvento })
         <div className="mt-auto space-y-1 text-sm text-slate-500 dark:text-slate-400">
           <p className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4 flex-shrink-0" />
-            <span>
-              {formatDate(horaDesde)}
-              {endsAnotherDay && ` al ${formatDate(horaHasta)}`}
-            </span>
+            <span>{fecha}</span>
           </p>
           <p className="flex items-center gap-1.5">
             <Clock className="w-4 h-4 flex-shrink-0" />
-            <span>
-              {formatTime(horaDesde)} – {formatTime(horaHasta)} hs
-            </span>
+            <span>{horario}</span>
           </p>
         </div>
       </div>
-    </Link>
+    </button>
   );
 }

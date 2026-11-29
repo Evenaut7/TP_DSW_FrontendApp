@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApiGetById, addEventoToAgenda, removeEventoFromAgenda, checkEventoAgendado } from '@/utils/api';
 import { useUser } from '@/features/user';
+import { useAuthPrompt } from '@/features/auth';
 import EventCard from '@/features/eventos/EventCard';
 import ResultModal from '@/components/modals/ResultModal';
 import type { Evento } from '@/types';
@@ -12,6 +13,7 @@ type ListadoEventosProps = {
 
 const ListadoEventos: React.FC<ListadoEventosProps> = ({ pdiId, tagIds = [] }) => {
   const { user } = useUser();
+  const { openLogin } = useAuthPrompt();
   const { data, loading, error } = useApiGetById<{ eventos: Evento[] }>('/api/puntosDeInteres', pdiId);
 
   const [eventosAgendados, setEventosAgendados] = useState<Set<number>>(new Set());
@@ -45,8 +47,7 @@ const ListadoEventos: React.FC<ListadoEventosProps> = ({ pdiId, tagIds = [] }) =
 
   const handleToggleAgenda = async (eventoId: number) => {
     if (!user) {
-      setModalConfig({ success: false, message: 'Debes iniciar sesión para agendar eventos' });
-      setShowModal(true);
+      openLogin();
       return;
     }
 
@@ -116,7 +117,7 @@ const ListadoEventos: React.FC<ListadoEventosProps> = ({ pdiId, tagIds = [] }) =
               <EventCard key={evento.id} evento={evento}>
                 <button
                   onClick={() => handleToggleAgenda(evento.id)}
-                  disabled={isLoading || !user}
+                  disabled={isLoading}
                   className={`flex-1 px-4 py-2 rounded-full text-sm font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed
                     ${
                       isAgendado

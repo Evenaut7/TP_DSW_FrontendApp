@@ -10,6 +10,7 @@ import ErrorModalManager from '@/components/modals/ErrorModal';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { router } from './router.tsx';
 import { UserProvider } from '@/features/user';
+import { AuthPromptProvider } from '@/features/auth';
 import { ThemeProvider } from './context/ThemeContext';
 import { ConfirmProvider } from './context/ConfirmProvider';
 import 'leaflet/dist/leaflet.css';
@@ -18,7 +19,9 @@ createRoot(document.getElementById('root')!).render(
   <ThemeProvider>
     <UserProvider>
       <ConfirmProvider>
-        <RouterProvider router={router} />
+        <AuthPromptProvider>
+          <RouterProvider router={router} />
+        </AuthPromptProvider>
         <Toaster position="top-right" />
         <ErrorModalManager />
       </ConfirmProvider>

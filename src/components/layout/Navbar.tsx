@@ -2,11 +2,8 @@ import { Link } from 'react-router-dom';
 import '@/styles/Navbar.css';
 import { useState, useEffect, useRef } from 'react';
 import { useUser } from '@/features/user';
-import { useAuthAdmin } from '@/features/auth';
+import { useAuthAdmin, useAuthPrompt } from '@/features/auth';
 import { ADMIN_LINKS } from './adminLinks';
-import AuthModal from '@/features/auth/AuthModal';
-import RegisterModal from '@/features/auth/RegisterModal';
-import WelcomeModal from '@/features/auth/WelcomeModal';
 import Sidebar from '@/components/layout/Sidebar';
 import ThemeToggle from '@/components/layout/ThemeToggle';
 import {
@@ -94,13 +91,10 @@ function DropdownLink({
 
 // ── Navbar ────────────────────────────────────────────────────────────────────
 const Navbar = () => {
-  const [showRegister, setShowRegister] = useState(false);
-  const [showAuth, setShowAuth] = useState(false);
   const [width, setWidth] = useState(window.innerWidth);
-  const [showWelcome, setShowWelcome] = useState(false);
-  const [welcomeName, setWelcomeName] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, refreshUser, logout } = useUser();
+  const { user, logout } = useUser();
+  const { openLogin } = useAuthPrompt();
   const { isAdmin } = useAuthAdmin();
 
   useEffect(() => {
@@ -184,7 +178,7 @@ const Navbar = () => {
               </Link>
               <div className="px-4">
                 <button
-                  onClick={() => setShowAuth(true)}
+                  onClick={openLogin}
                   className="loginButton"
                 >
                   Iniciar sesión
@@ -218,43 +212,7 @@ const Navbar = () => {
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        onOpenAuth={() => setShowAuth(true)}
-      />
-
-      <AuthModal
-        show={showAuth}
-        onClose={() => setShowAuth(false)}
-        onOpenRegister={() => {
-          setShowAuth(false);
-          setShowRegister(true);
-        }}
-        onSuccess={async (name: string) => {
-          await refreshUser();
-          setWelcomeName(name);
-          setShowWelcome(true);
-          setShowAuth(false);
-        }}
-      />
-
-      <RegisterModal
-        show={showRegister}
-        onClose={() => setShowRegister(false)}
-        onBackToLogin={() => {
-          setShowRegister(false);
-          setShowAuth(true);
-        }}
-        onSuccess={async (name: string) => {
-          await refreshUser();
-          setWelcomeName(name);
-          setShowWelcome(true);
-          setShowRegister(false);
-        }}
-      />
-
-      <WelcomeModal
-        show={showWelcome}
-        onClose={() => setShowWelcome(false)}
-        userName={welcomeName}
+        onOpenAuth={openLogin}
       />
     </>
   );
