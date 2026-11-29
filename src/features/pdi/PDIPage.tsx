@@ -12,7 +12,8 @@ import { ListadoDeTags } from '@/features/tags';
 import { ListadoEventos } from '@/features/eventos';
 import { ChevronRight } from 'lucide-react';
 import HistoriasTimeline from '../historias/HistoriaTimeline';
-import type { PDI } from '@/types';
+import ResenasSection from '@/features/valoraciones/ResenasSection';
+import type { PDI, Valoracion } from '@/types';
 
 const PDIPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -27,6 +28,7 @@ const PDIPage = () => {
 
   const { data: pdi, loading, error } = useApiGetById<PDI>('/api/puntosDeInteres', pdiId);
   const [localEsFavorito, setLocalEsFavorito] = useState(false);
+  const [resumen, setResumen] = useState<{ pdiId: number; resenas: Valoracion[] } | null>(null);
 
   useEffect(() => {
     // Also clears the mark when the session ends.
@@ -69,6 +71,13 @@ const PDIPage = () => {
   if (!pdi) return <p>No se encontró el PDI</p>;
 
   const historias = pdi.historias ?? [];
+
+  // Once the reviews section has loaded, its list is newer than the one that came with the point.
+  const resenas = resumen?.pdiId === pdi.id ? resumen.resenas : null;
+  const cantidadResenas = resenas ? resenas.length : pdi.valoraciones.length;
+  const promedio = resenas
+    ? resenas.reduce((total, resena) => total + resena.cantEstrellas, 0) / (resenas.length || 1)
+    : pdi.promedio;
 
   // Datos para el breadcrumb
   const provincia = pdi.localidad.provincia;
@@ -128,7 +137,7 @@ const PDIPage = () => {
               <p className="text-slate-600 dark:text-slate-300 text-base md:text-lg leading-relaxed">
                 {pdi.descripcion}
               </p>
-              <Estrellas rating={pdi.promedio} reviews={pdi.valoraciones.length} />
+              <Estrellas rating={promedio} reviews={cantidadResenas} />
               {pdi.tags && pdi.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {pdi.tags.map((tag) => (
@@ -204,6 +213,10 @@ const PDIPage = () => {
         </div>
       </div>
 
+      {/* Reseñas */}
+      <div id="resenas" className="w-full bg-slate-50 dark:bg-slate-800 py-10 md:py-16">
+        <ResenasSection key={pdi.id} pdiId={pdi.id} onLoaded={setResumen} />
+      </div>
 
       {/* Modal historias */}
       {showHistorias && (
