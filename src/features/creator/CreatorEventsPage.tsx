@@ -6,10 +6,12 @@ import {
   Calendar,
   Clock,
   Tag as TagIcon,
-  Loader2,
 } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
-import RedirectModal from '@/components/modals/RedirectModal';
+import RedirectScreen from '@/components/layout/RedirectScreen';
+import PageHeader from '@/components/ui/PageHeader';
+import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
+import PantallaDeError from '@/components/ui/PantallaDeError';
 import CreatorEventModal from '@/features/creator/CreatorEventModal';
 import { useCreatorEventsPage } from '@/features/creator/useCreatorEventsPage';
 import type { Evento } from '@/types';
@@ -50,83 +52,57 @@ export default function CreatorEventsPage() {
     return new Date(isoString).toLocaleDateString();
   };
 
-  if (pdiLoading || loadingAdmin) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="animate-spin w-8 h-8 text-blue-500" />
-      </div>
-    );
-  }
+  if (pdiLoading || loadingAdmin) return <PantallaDeCarga mensaje="eventos" />;
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-12">
-        <Navbar />
-        <RedirectModal
-          show={true}
-          title="Acceso Restringido"
-          message="Debes iniciar sesión para administrar eventos."
-          buttonText="Ir al inicio"
-          redirectTo="/"
-        />
-      </div>
+      <RedirectScreen
+        title="Acceso Restringido"
+        message="Debes iniciar sesión para administrar eventos."
+        buttonText="Ir al inicio"
+        redirectTo="/"
+      />
     );
   }
 
   if (pdiError || !pdiData) {
-    return (
-      <div className="text-center mt-10">Error al cargar PDI: {pdiError}</div>
-    );
+    return <PantallaDeError mensaje="Error al cargar PDI" error={pdiError ?? 'No encontrado'} />;
   }
 
   // The owner or an admin, the same rule the backend applies to events.
   if (!isAdmin && pdiData.usuario !== user.id) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-12">
-        <Navbar />
-        <RedirectModal
-          show={true}
-          title="Acceso Denegado"
-          message="No tienes permiso para administrar los eventos de este PDI."
-          buttonText="Volver al Dashboard"
-          redirectTo="/creator"
-        />
-      </div>
+      <RedirectScreen
+        title="Acceso Denegado"
+        message="No tienes permiso para administrar los eventos de este PDI."
+        buttonText="Volver al Dashboard"
+        redirectTo="/creator"
+      />
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-12">
+    <div className="page-background">
       <Navbar />
 
-      <div className="max-w-5xl mx-auto px-4 pt-24">
-        {/* Header */}
-        <div className="mb-8">
+      <div className="max-w-4xl mx-auto px-4 pt-32 pb-16 space-y-6">
+        <button
+          onClick={goBack}
+          className="flex items-center text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4 mr-1" />
+          Volver
+        </button>
+
+        <PageHeader title="Administrar Eventos" summary={pdiData.nombre}>
           <button
-            onClick={goBack}
-            className="flex items-center text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 mb-4 transition-colors"
+            onClick={handleOpenCreate}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-semibold transition-colors whitespace-nowrap"
           >
-            <ArrowLeft className="w-4 h-4 mr-1" />
-            Volver
+            <Plus className="w-4 h-4" />
+            Nuevo Evento
           </button>
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-                Administrar Eventos
-              </h1>
-              <p className="text-slate-600 dark:text-slate-400 mt-1">
-                {pdiData.nombre}
-              </p>
-            </div>
-            <button
-              onClick={handleOpenCreate}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors shadow-sm"
-            >
-              <Plus className="w-5 h-5" />
-              Nuevo Evento
-            </button>
-          </div>
-        </div>
+        </PageHeader>
 
         {/* Lista de Eventos */}
         <div className="grid gap-4">
