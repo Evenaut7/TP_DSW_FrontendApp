@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, RotateCcw, Save, Plus, Pencil, CheckCircle, AlertCircle } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
-import Estrellas from '@/components/ui/Estrellas';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import PDIListItem from '@/components/PDI/PDIListItem';
 import { API_BASE_URL } from '@/utils/api';
@@ -90,8 +89,6 @@ export default function EditLocalidad() {
                   />
                   <Pencil className="w-5 h-5 text-slate-400 dark:text-slate-500 mb-2 shrink-0" />
                 </div>
-
-                <Estrellas rating={3} reviews={37} />
 
                 <div className="flex items-start gap-2 max-w-lg">
                   <textarea

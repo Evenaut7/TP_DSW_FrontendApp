@@ -1,5 +1,4 @@
 import Navbar from '@/components/layout/Navbar';
-import Estrellas from '@/components/ui/Estrellas';
 import { useParams, Link } from 'react-router-dom';
 import { useApiGetById, getImageUrl } from '@/utils/api';
 import { useState } from 'react';
@@ -94,7 +93,6 @@ const Localidad = () => {
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">
                 {localidad.nombre}
               </h1>
-              <Estrellas rating={3} reviews={37} />
               <p className="text-slate-500 dark:text-white/75 text-base md:text-lg leading-relaxed max-w-lg">
                 {localidad.descripcion}
               </p>
