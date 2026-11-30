@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useUser } from '@/features/user';
 import { useApiGet, useApiGetById } from '@/utils/api';
-import type { PDI, Tag } from '@/types';
+import type { Evento, PDI, Tag } from '@/types';
 import { eventoTerminado } from '@/features/eventos/eventoTerminado';
 import { useGestionEventos } from '@/features/eventos/useGestionEventos';
 
@@ -25,9 +25,8 @@ export function useCreatorEventsPage() {
 
   // Read once per visit so that rendering stays pure.
   const [ahora] = useState(() => Date.now());
-  const porInicio = [...(pdiData?.eventos ?? [])].sort(
-    (a, b) => new Date(a.horaDesde).getTime() - new Date(b.horaDesde).getTime(),
-  );
+  const inicio = (evento: Evento) => new Date(evento.proxima?.desde ?? evento.horaDesde).getTime();
+  const porInicio = [...(pdiData?.eventos ?? [])].sort((a, b) => inicio(a) - inicio(b));
   // Upcoming: nearest first. History: most recent first.
   const proximos = porInicio.filter((evento) => !eventoTerminado(evento, ahora));
   const historial = porInicio.filter((evento) => eventoTerminado(evento, ahora)).reverse();

@@ -73,7 +73,14 @@ export type Evento = {
   usuarios?: number[];
   /** Who created it; older events have none. */
   creador?: number | { id: number } | null;
+  tipo?: TipoEvento;
+  /** Only festivities have one. */
+  imagen?: string | null;
+  /** Dates of the current or next time it happens; null once it is history. */
+  proxima?: { desde: string; hasta: string } | null;
 };
+
+export type TipoEvento = 'noPeriodico' | 'festividad';
 
 export type TipoTag = 'Evento' | 'Punto de Interés' | 'Actividad';
 

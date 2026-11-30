@@ -13,7 +13,7 @@ const address = (pdi: PDI) =>
  * It needs no credentials, and later changes to the event do not reach the saved copy.
  */
 export function enlaceGoogleCalendar(
-  evento: Pick<Evento, 'titulo' | 'descripcion' | 'horaDesde' | 'horaHasta'>,
+  evento: Pick<Evento, 'titulo' | 'descripcion' | 'horaDesde' | 'horaHasta' | 'tipo'>,
   pdi?: PDI,
 ) {
   const params = new URLSearchParams({
@@ -23,5 +23,7 @@ export function enlaceGoogleCalendar(
     details: evento.descripcion,
   });
   if (pdi) params.set('location', address(pdi));
+  // A festivity is saved as a yearly event.
+  if (evento.tipo === 'festividad') params.set('recur', 'RRULE:FREQ=YEARLY');
   return `${GOOGLE_CALENDAR_URL}?${params}`;
 }

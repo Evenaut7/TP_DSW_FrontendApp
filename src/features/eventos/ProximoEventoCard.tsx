@@ -37,6 +37,11 @@ export default function ProximoEventoCard({ evento, onSelect }: ProximoEventoCar
         </h2>
 
         <div className="flex flex-wrap gap-2">
+          {evento.festividad && (
+            <span className="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-semibold">
+              Festividad anual
+            </span>
+          )}
           {tags.length > 0 ? (
             tags.map((tag) => (
               <span key={tag.id} className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">

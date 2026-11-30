@@ -76,6 +76,7 @@ export default function EventoDetalleModal({ evento, onClose }: EventoDetalleMod
           <p className="flex items-center gap-2">
             <Calendar className="w-4 h-4 shrink-0" />
             {fecha}
+            {evento.festividad && ' · Festividad anual'}
           </p>
           <p className="flex items-center gap-2">
             <Clock className="w-4 h-4 shrink-0" />

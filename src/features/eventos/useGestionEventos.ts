@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { useConfirm } from '@/context/useConfirm';
 import { useUser } from '@/features/user';
 import type { EventoFormData } from '@/features/creator/CreatorEventModal';
-import { apiGet, createEvento, deleteEvento, updateEvento } from '@/utils/api';
+import { apiGet, createEvento, deleteEvento, updateEvento, uploadImage } from '@/utils/api';
 import { translateApiError } from '@/utils/errors';
 import type { Evento, User } from '@/types';
 
@@ -50,16 +50,36 @@ export function useGestionEventos(pdiId: number | null, onChange: () => Promise<
     setEditingEvent(null);
   };
 
-  const handleEventSubmit = async ({ fecha, fechaFin, creador, ...formData }: EventoFormData) => {
+  const handleEventSubmit = async ({
+    fecha,
+    fechaFin,
+    creador,
+    imagen,
+    imagenArchivo,
+    ...formData
+  }: EventoFormData) => {
     if (!pdiId) return false;
     setSubmitting(true);
+    const esFestividad = formData.tipo === 'festividad';
+
+    let nombreImagen = imagen;
+    if (esFestividad && imagenArchivo) {
+      const upload = await uploadImage(imagenArchivo);
+      nombreImagen = upload.data?.nombreArchivo || upload.data?.filename;
+      if (!upload.success || !nombreImagen) {
+        toast.error('No se pudo subir la imagen');
+        setSubmitting(false);
+        return false;
+      }
+    }
 
     const formatTimestamp = (date: string, timeStr: string) => `${date} ${timeStr}:00`;
 
     const payload = {
       ...formData,
-      // Left out unless an admin picked one.
-      creador: creador || undefined,
+      // Left out unless an admin picked one; the backend assigns a festivity's creator.
+      creador: esFestividad ? undefined : creador || undefined,
+      imagen: esFestividad ? nombreImagen : undefined,
       horaDesde: formatTimestamp(fecha, formData.horaDesde),
       horaHasta: formatTimestamp(fechaFin, formData.horaHasta),
       tags: formData.tags || [],

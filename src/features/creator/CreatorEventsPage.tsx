@@ -16,6 +16,7 @@ import CreatorEventModal from '@/features/creator/CreatorEventModal';
 import { useCreatorEventsPage } from '@/features/creator/useCreatorEventsPage';
 import type { Evento } from '@/types';
 import { useAuthAdmin } from '@/features/auth';
+import { enSuProximaFecha, esFestividad } from '@/features/eventos/ocurrencia';
 
 export default function CreatorEventsPage() {
   const {
@@ -88,7 +89,10 @@ export default function CreatorEventsPage() {
     { titulo: 'Historial', eventos: historial, vacio: 'Todavía no hay eventos finalizados.' },
   ];
 
-  const renderEvento = (evento: Evento) => (
+  const renderEvento = (evento: Evento) => {
+    // Shown with its current or next date; edited from the original.
+    const visible = enSuProximaFecha(evento);
+    return (
     <div
       key={evento.id}
       className="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row gap-4 justify-between"
@@ -114,15 +118,16 @@ export default function CreatorEventsPage() {
         <div className="flex flex-wrap gap-4 text-sm text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4" />
-            {formatDate(evento.horaDesde)}
-            {formatDate(evento.horaHasta) !==
-              formatDate(evento.horaDesde) &&
-              ` - ${formatDate(evento.horaHasta)}`}
+            {formatDate(visible.horaDesde)}
+            {formatDate(visible.horaHasta) !==
+              formatDate(visible.horaDesde) &&
+              ` - ${formatDate(visible.horaHasta)}`}
+            {esFestividad(evento) && ' · Festividad anual'}
           </div>
           <div className="flex items-center gap-1.5">
             <Clock className="w-4 h-4" />
-            {formatTime(evento.horaDesde)} -{' '}
-            {formatTime(evento.horaHasta)}
+            {formatTime(visible.horaDesde)} -{' '}
+            {formatTime(visible.horaHasta)}
           </div>
           {evento.tags && evento.tags.length > 0 && (
             <div className="flex items-center gap-1.5">
@@ -150,7 +155,8 @@ export default function CreatorEventsPage() {
         </button>
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div className="page-background">

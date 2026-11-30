@@ -7,7 +7,8 @@ import EventCard from '@/features/eventos/EventCard';
 import { eventoTerminado } from '@/features/eventos/eventoTerminado';
 import ResultModal from '@/components/modals/ResultModal';
 import CreatorEventModal from '@/features/creator/CreatorEventModal';
-import { puedeCrearEventos, puedeGestionarEvento } from '@/features/eventos/permisosEventos';
+import { puedeCrearEventos, puedeCrearFestividad, puedeGestionarEvento } from '@/features/eventos/permisosEventos';
+import { enSuProximaFecha } from '@/features/eventos/ocurrencia';
 import { useGestionEventos } from '@/features/eventos/useGestionEventos';
 import type { PDI, Tag } from '@/types';
 
@@ -116,7 +117,7 @@ const ListadoEventos: React.FC<ListadoEventosProps> = ({ pdiId, tagIds = [] }) =
 
   return (
     <>
-      {data && puedeCrearEventos(user, data) && (
+      {data && (puedeCrearEventos(user, data) || puedeCrearFestividad(user, data)) && (
         <div className="flex justify-end">
           <button
             type="button"
@@ -140,7 +141,7 @@ const ListadoEventos: React.FC<ListadoEventosProps> = ({ pdiId, tagIds = [] }) =
             const isLoading = loadingEventos.has(evento.id);
 
             return (
-              <EventCard key={evento.id} evento={evento}>
+              <EventCard key={evento.id} evento={enSuProximaFecha(evento)}>
                 <button
                   onClick={() => handleToggleAgenda(evento.id)}
                   disabled={isLoading}

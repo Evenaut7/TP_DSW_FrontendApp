@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApiGet } from '@/utils/api';
 import type { Evento, PDI, Tag } from '@/types';
 import { eventoTerminado } from './eventoTerminado';
+import { enSuProximaFecha, esFestividad } from './ocurrencia';
 
 export interface ProximoEvento {
   id: number;
@@ -17,6 +18,7 @@ export interface ProximoEvento {
   lugar: string;
   /** File name or URL of the point of interest image; empty when it is unknown. */
   imagen: string;
+  festividad: boolean;
 }
 
 /**
@@ -33,6 +35,7 @@ export function useProximosEventos() {
   const puntos = new Map(pdis.data?.map((pdi) => [pdi.id, pdi]));
 
   const proximos: ProximoEvento[] = (eventos.data ?? [])
+    .map(enSuProximaFecha)
     .flatMap((evento) => {
       const { puntoDeInteres } = evento;
       const puntoDeInteresId = typeof puntoDeInteres === 'object' ? puntoDeInteres.id : puntoDeInteres;
@@ -51,7 +54,9 @@ export function useProximosEventos() {
         puntoDeInteresId,
         localidadId: puntos.get(puntoDeInteresId)?.localidad?.id,
         lugar: puntos.get(puntoDeInteresId)?.nombre ?? '',
-        imagen: puntos.get(puntoDeInteresId)?.imagen ?? '',
+        // A festivity may bring its own image.
+        imagen: evento.imagen || (puntos.get(puntoDeInteresId)?.imagen ?? ''),
+        festividad: esFestividad(evento),
       };
     })
     .sort((a, b) => a.horaDesde.getTime() - b.horaDesde.getTime());

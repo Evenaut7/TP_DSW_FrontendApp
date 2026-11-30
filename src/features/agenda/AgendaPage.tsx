@@ -11,6 +11,7 @@ import {
 import Navbar from '@/components/layout/Navbar';
 import EventCard from '@/features/eventos/EventCard';
 import { eventoTerminado } from '@/features/eventos/eventoTerminado';
+import { enSuProximaFecha } from '@/features/eventos/ocurrencia';
 import { enlaceGoogleCalendar } from '@/features/agenda/googleCalendar';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import PantallaDeError from '@/components/ui/PantallaDeError';
@@ -127,7 +128,8 @@ export default function AgendaPage() {
   // ==================== DATOS ====================
 
   // Finished events stay saved, but the agenda only shows what is still ahead.
-  const proximos = eventos.filter((evento) => !eventoTerminado(evento, ahora));
+  // A festivity is grouped by its next date.
+  const proximos = eventos.filter((evento) => !eventoTerminado(evento, ahora)).map(enSuProximaFecha);
   const agrupados = agruparPorMes(proximos);
 
   // Solo los meses que tienen eventos, ordenados cronológicamente
