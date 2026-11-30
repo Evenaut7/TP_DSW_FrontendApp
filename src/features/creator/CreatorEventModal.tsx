@@ -267,7 +267,11 @@ export default function CreatorEventModal({
                   disabled={submitting}
                   className={inputCls}
                 >
-                  <option value={0}>Sin creador asignado</option>
+                  {/* An assigned creator can be replaced, not removed. */}
+                  {!evento.creador && <option value={0}>Sin creador asignado</option>}
+                  {form.creador && !creadores.some((c) => c.id === form.creador) && (
+                    <option value={form.creador}>Creador actual</option>
+                  )}
                   {creadores.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.nombre}
