@@ -46,6 +46,8 @@ export interface EventoFormData {
   fechaFin: string;
   estado: string;
   tags?: number[];
+  /** Set only by admins, to hand an existing event to another creator. */
+  creador?: number;
 }
 
 interface CreatorEventModalProps {
@@ -56,6 +58,8 @@ interface CreatorEventModalProps {
   onSubmit: (data: EventoFormData) => Promise<boolean>;
   loading?: boolean;
   allTags?: Tag[];
+  /** Offered only to admins. */
+  creadores?: { id: number; nombre: string }[];
 }
 
 const ESTADOS = ['Disponible', 'Cancelado'];
@@ -111,6 +115,7 @@ export default function CreatorEventModal({
   onSubmit,
   loading = false,
   allTags = [],
+  creadores,
 }: CreatorEventModalProps) {
   const [form, setForm] = useState<EventoFormData>(emptyForm);
   const [errors, setErrors] = useState<EventoErrors>({});
@@ -131,6 +136,7 @@ export default function CreatorEventModal({
         fecha: toDateLocal(fromDate),
         fechaFin: toDateLocal(toDate),
         estado: evento.estado || 'Disponible',
+        creador: typeof evento.creador === 'object' ? evento.creador?.id : evento.creador,
         tags: Array.isArray(evento.tags)
           ? evento.tags.map((t) => (typeof t === 'number' ? t : t.id || 0))
           : [],
@@ -249,6 +255,27 @@ export default function CreatorEventModal({
                 className={`${inputCls} resize-none`}
               />
             </Field>
+
+            {evento && creadores && (
+              <Field label="Creador">
+                <select
+                  name="creador"
+                  value={form.creador ?? 0}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, creador: Number(e.target.value) || undefined }))
+                  }
+                  disabled={submitting}
+                  className={inputCls}
+                >
+                  <option value={0}>Sin creador asignado</option>
+                  {creadores.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
 
             <Field label="Estado" error={errors.estado}>
               <select

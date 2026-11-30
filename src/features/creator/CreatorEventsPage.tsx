@@ -35,6 +35,7 @@ export default function CreatorEventsPage() {
     handleCloseModal,
     handleEventSubmit,
     handleDelete,
+    creadores,
   } = useCreatorEventsPage();
 
   const { isAdmin, loading: loadingAdmin } = useAuthAdmin();
@@ -207,6 +208,7 @@ export default function CreatorEventsPage() {
         onSubmit={handleEventSubmit}
         loading={submitting}
         allTags={allTags || []}
+        creadores={creadores}
       />
     </div>
   );

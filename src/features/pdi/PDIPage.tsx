@@ -93,9 +93,14 @@ const PDIPage = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent dark:from-slate-800 dark:via-black/30 dark:to-transparent" />
         <div className="absolute bottom-0 left-0 w-full px-5 md:px-16 pb-8">
           <div className="max-w-7xl mx-auto space-y-2">
-            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white drop-shadow-lg">
-              {pdi.nombre}
-            </h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white drop-shadow-lg">
+                {pdi.nombre}
+              </h1>
+              <span className="px-3 py-1 rounded-full bg-white/20 border border-white/40 backdrop-blur-sm text-white text-xs md:text-sm font-semibold">
+                {pdi.privado ? 'Privado' : 'Estatal'}
+              </span>
+            </div>
             <p className="text-white/80 text-sm md:text-base drop-shadow">
               📍 {pdi.calle} {pdi.altura}
             </p>

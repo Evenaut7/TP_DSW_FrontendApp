@@ -71,6 +71,8 @@ export type Evento = {
   tags?: Array<number | Tag>;
   puntoDeInteres?: number | { id: number }; // el backend puede devolver el id o el objeto populado
   usuarios?: number[];
+  /** Who created it; older events have none. */
+  creador?: number | { id: number } | null;
 };
 
 export type TipoTag = 'Evento' | 'Punto de Interés' | 'Actividad';
