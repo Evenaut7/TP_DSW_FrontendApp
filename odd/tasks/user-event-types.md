@@ -32,7 +32,7 @@ Assumptions: the open decisions of design section 8 follow the proposed answers 
 | ID | Task | Specs | Repo | Status |
 |---|---|---|---|---|
 | T0.1 | Separate database for the branch | S1 | back | done, `2962fc0` |
-| T0.2 | Permissions to register, edit, delete and read users | S2 | back | done, `b9c94f9` |
+| T0.2 | Permissions to register, edit, delete and read users | S2 | back | done, `b9c94f9` and fix `ed68f4a` |
 | T0.3 | Adapt the screens that use users | S2 | front | done, with this file; browser test pending |
 | T1.1 | `tipoCreador`, one municipal per locality, required locality, rejected changes | S3 | back | pending |
 | T1.2 | User administration: private or municipal, Cliente label | S3 | front | pending |
@@ -64,4 +64,7 @@ All tasks run inline.
 - L5 (2026-11-30): "mandale" (start T0.2).
 - T0.2: RED 12 failing, GREEN 97 unit tests; integration test 5 passing against `traveldb_dev`; build ok.
 - T0.3: only the users page (restricted screen before the list error) and the point editor (users loaded for admins only) needed changes.
+- L6 (2026-11-30): native review of the backend granted ("Revisar este cambio"), lineage `review-cf6a9e315a2e7f93`: closed as escalated.
+- Review finding (R1-001/R3-001), reproduced: `PUT /api/usuarios/500e-2` passed as user 5 and loaded user 500, including with an admin id. Fixed in `ed68f4a` (RED 5 failing, GREEN 103 unit tests, build ok). The fix was not reviewed again.
+- Review finding (R1-002/R3-002): the branch ignores `DB_NAME`. Expected by S1: restore `process.env.DB_NAME || 'traveldb'` before publishing or merging.
 - Engram mirror pending: the workspace resolves to two projects.
