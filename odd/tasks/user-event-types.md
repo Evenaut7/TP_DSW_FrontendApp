@@ -45,9 +45,9 @@ Assumptions: the open decisions of design section 8 follow the proposed answers 
 | T3.2 | Yearly repetition and email notice | S5 | back | done, `fa9a63a` |
 | T3.3 | Step by step event form with type and image | S5 | front | done, `d0f5ca8`; browser test pending |
 | T3.4 | Show festivities: lists, agenda, history, calendar | S5 | front | done, `d0f5ca8`; browser test pending |
-| T4.1 | Periodic: fields, calculation, email notice | S6 | back | pending |
-| T4.2 | Periodic form | S6 | front | pending |
-| T4.3 | Show the repetition: lists, agenda, calendar | S6 | front | pending |
+| T4.1 | Periodic: fields, calculation, email notice | S6 | back | done, `e7ff9ed` |
+| T4.2 | Periodic form | S6 | front | done, `7637946`; browser test pending |
+| T4.3 | Show the repetition: lists, agenda, calendar | S6 | front | done, `7637946`; browser test pending |
 | T5.1 | Optional: several dates | S7 | back | pending |
 | T5.2 | Optional: several dates | S7 | front | pending |
 
@@ -86,4 +86,6 @@ All tasks run inline.
 - Phase 3: backend RED (module missing), GREEN 189 unit tests, build ok; frontend typecheck, lint, build and 12 rule cases ok. `recur=RRULE:FREQ=YEARLY` in the calendar link is untried.
 - L17 (2026-11-30): backend review of phase 3 granted ("Revisar este cambio"), lineage `review-8ef2ac1e321ea818`: approved and acknowledged. R3-001 (multi day festivities drifted across February) and R3-002 (missing update tests) addressed in `097258f` and `9288d19`, which also covers an end on 29 February (194 unit tests). Neither commit was reviewed.
 - L18 (2026-11-30): "Dale, genial. TODO ESTO DEJALO ANOTADO EN UNA FICHA." Confirms that festivities do not block a role change or a deletion. Notion Ficha 18 created.
+- L19 (2026-11-30): "tildalos en notion, y continuemos con la fsae 4 para terminar lo de evento periódico. Ya probe y valide lo de festividades" (Cliente, Creador, Municipal and Privado ticked in Notion).
+- Phase 4: backend RED 16 failing, GREEN 221 unit tests, build ok; frontend typecheck, lint, build and 12 display cases ok. Weekly `recur`/`ctz` in the calendar link is untried. Role change and deletion now compute each next occurrence.
 - Engram mirror pending: the workspace resolves to two projects.
