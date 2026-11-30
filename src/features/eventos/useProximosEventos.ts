@@ -11,6 +11,8 @@ export interface ProximoEvento {
   horaHasta: Date;
   tags: Tag[];
   puntoDeInteresId: number;
+  /** Locality of the point of interest; undefined when it is unknown. */
+  localidadId?: number;
   /** Name of the point of interest; empty when it is unknown. */
   lugar: string;
   /** File name or URL of the point of interest image; empty when it is unknown. */
@@ -47,6 +49,7 @@ export function useProximosEventos() {
         horaHasta: new Date(evento.horaHasta),
         tags: (evento.tags ?? []).filter((tag) => typeof tag === 'object'),
         puntoDeInteresId,
+        localidadId: puntos.get(puntoDeInteresId)?.localidad?.id,
         lugar: puntos.get(puntoDeInteresId)?.nombre ?? '',
         imagen: puntos.get(puntoDeInteresId)?.imagen ?? '',
       };
