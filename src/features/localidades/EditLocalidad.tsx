@@ -6,6 +6,7 @@ import PDIListItem from '@/components/PDI/PDIListItem';
 import { API_BASE_URL } from '@/utils/api';
 import CreatorPDIModal from '@/features/creator/CreatorPDIModal';
 import { useEditLocalidad } from './useEditLocalidad';
+import RedirectScreen from '@/components/layout/RedirectScreen';
 
 export default function EditLocalidad() {
   const navigate = useNavigate();
@@ -39,7 +40,8 @@ export default function EditLocalidad() {
   if (loadingLocalidad) return <PantallaDeCarga mensaje="Cargando localidad..." />;
   if (loadingAuth) return <PantallaDeCarga mensaje="Verificando acceso..." />;
   if (errorAuth) return <p className="text-center mt-4 text-red-500">{errorAuth}</p>;
-  if (isAdmin === false) return <p className="text-center mt-4 text-yellow-500">No podés acceder a esta página</p>;
+  // The same screen as the other admin pages, also after signing out here.
+  if (isAdmin === false) return <RedirectScreen />;
   if (errorMsg && !localidad)
     return (
       <div className="min-h-screen flex items-center justify-center">
