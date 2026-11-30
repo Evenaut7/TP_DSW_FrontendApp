@@ -88,4 +88,5 @@ All tasks run inline.
 - L18 (2026-11-30): "Dale, genial. TODO ESTO DEJALO ANOTADO EN UNA FICHA." Confirms that festivities do not block a role change or a deletion. Notion Ficha 18 created.
 - L19 (2026-11-30): "tildalos en notion, y continuemos con la fsae 4 para terminar lo de evento periódico. Ya probe y valide lo de festividades" (Cliente, Creador, Municipal and Privado ticked in Notion).
 - Phase 4: backend RED 16 failing, GREEN 221 unit tests, build ok; frontend typecheck, lint, build and 12 display cases ok. Weekly `recur`/`ctz` in the calendar link is untried. Role change and deletion now compute each next occurrence.
+- L20 (2026-11-30): "Si funciona. Commit" (periodic events tested by the user in the browser). Phases 0-4 are done; the optional phase 5 stays pending. Next: merge into `main`, backing up the real database first.
 - Engram mirror pending: the workspace resolves to two projects.
