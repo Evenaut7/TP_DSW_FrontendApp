@@ -34,9 +34,9 @@ Assumptions: the open decisions of design section 8 follow the proposed answers 
 | T0.1 | Separate database for the branch | S1 | back | done, `2962fc0` |
 | T0.2 | Permissions to register, edit, delete and read users | S2 | back | done, `b9c94f9` and fix `ed68f4a` |
 | T0.3 | Adapt the screens that use users | S2 | front | done, with this file; browser test pending |
-| T1.1 | `tipoCreador`, one municipal per locality, required locality, rejected changes | S3 | back | pending |
-| T1.2 | User administration: private or municipal, Cliente label | S3 | front | pending |
-| T1.3 | Registration with locality, seed data | S3 | both | pending |
+| T1.1 | `tipoCreador`, one municipal per locality, required locality, rejected changes | S3 | back | done, `22d10e2` |
+| T1.2 | User administration: private or municipal, Cliente label | S3 | front | done, `9887358`; browser test pending |
+| T1.3 | Registration with locality, seed data | S3 | both | done: seed in `22d10e2`, form with this file; browser test pending |
 | T2.1 | `tipo` and `creador`, validation by type, restricted edit | S4 | back | pending |
 | T2.2 | RN13 and RN14 permissions | S4 | back | pending |
 | T2.3 | Next occurrence and `proxima` in responses | S4 | back | pending |
@@ -67,4 +67,7 @@ All tasks run inline.
 - L6 (2026-11-30): native review of the backend granted ("Revisar este cambio"), lineage `review-cf6a9e315a2e7f93`: closed as escalated.
 - Review finding (R1-001/R3-001), reproduced: `PUT /api/usuarios/500e-2` passed as user 5 and loaded user 500, including with an admin id. Fixed in `ed68f4a` (RED 5 failing, GREEN 103 unit tests, build ok). The fix was not reviewed again.
 - Review finding (R1-002/R3-002): the branch ignores `DB_NAME`. Expected by S1: restore `process.env.DB_NAME || 'traveldb'` before publishing or merging.
+- L7 (2026-11-30): "listo genial, lo probe, sigamos" (phase 0 tested by the user; the offered independent verifier was not requested).
+- T1.1: RED 17 failing, GREEN 122 unit tests, integration 5 passing against `traveldb_dev` (column `tipo_creador` already applied), build ok. Rejecting changes to a municipal creator with festivities moves to T3.1.
+- T1.2, T1.3: typecheck, lint and build ok.
 - Engram mirror pending: the workspace resolves to two projects.

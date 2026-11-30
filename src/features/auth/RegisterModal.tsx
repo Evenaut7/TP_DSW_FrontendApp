@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { login } from '@/utils/session';
 import { API_BASE_URL } from '@/utils/api';
+import { useProvinciasLocalidades } from '@/features/localidades';
+import SelectorLocalidad from '@/features/localidades/SelectorLocalidad';
 import { X, Mail, Lock, User, Loader2, Sparkles, Sun } from 'lucide-react';
 
 type RegisterModalProps = {
@@ -14,6 +16,8 @@ function RegisterModal({ show, onClose, onBackToLogin, onSuccess }: RegisterModa
     const [usuario, setUsuario] = useState('');
     const [gmail, setGmail] = useState('');
     const [password, setPassword] = useState('');
+    const [localidadId, setLocalidadId] = useState(0);
+    const { provincias, getLocalidadesByProvincia } = useProvinciasLocalidades();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [creator, setCreator] = useState(false);
@@ -21,6 +25,10 @@ function RegisterModal({ show, onClose, onBackToLogin, onSuccess }: RegisterModa
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         setError(null);
+        if (!localidadId) {
+            setError('Elegí tu localidad.');
+            return;
+        }
         setLoading(true);
         const tipo = creator ? 'creador' : 'usuario';   
         try {
@@ -28,7 +36,7 @@ function RegisterModal({ show, onClose, onBackToLogin, onSuccess }: RegisterModa
             const res = await fetch(`${API_BASE_URL}/api/usuarios/register`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nombre: usuario, tipo, gmail, password }),
+                body: JSON.stringify({ nombre: usuario, tipo, gmail, password, localidad: localidadId }),
             });
 
             if (!res.ok) {
@@ -156,6 +164,25 @@ function RegisterModal({ show, onClose, onBackToLogin, onSuccess }: RegisterModa
                                     placeholder="Mínimo 6 caracteres"
                                 />
                             </div>
+                        </div>
+
+                        {/* Locality */}
+                        <div>
+                            <label
+                                htmlFor="registro-localidad"
+                                className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2"
+                            >
+                                Localidad
+                            </label>
+                            <SelectorLocalidad
+                                id="registro-localidad"
+                                value={localidadId}
+                                onChange={setLocalidadId}
+                                opcionVacia="Seleccioná tu localidad"
+                                provincias={provincias}
+                                getLocalidadesByProvincia={getLocalidadesByProvincia}
+                                className="w-full"
+                            />
                         </div>
 
                         {/* Creator Checkbox */}
