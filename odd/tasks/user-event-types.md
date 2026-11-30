@@ -73,4 +73,5 @@ All tasks run inline.
 - L8 (2026-11-30): native review of phases 0-1 granted ("Revisar este cambio"), lineage `review-16c9c6aa409d530f`: correction for R1-001/R3-001, then approved and acknowledged.
 - L9 (2026-11-30): "vamos con la A": the branch uses the copy only when the environment sets `DEV_DB_NAME` (S1 amended; the user added it to `.env`). Commit `0c6ddc9`; nothing to revert before publishing.
 - R1-002 fixed in `92cc2cc` (RED 1 failing, then green), not reviewed yet. Open warnings: R3-002 an invalid session cookie may block registration; R3-003 concurrent writes could create two municipal creators in a locality.
+- L10 (2026-11-30): frontend review granted ("Revisar este cambio"), lineage `review-a7cbab0e77420198`: approved and acknowledged. Open: R3-001 registration shows no loading or error state for the locality list; R3-002 (suggestion) editing an account without a locality requires choosing one (none exists in the data).
 - Engram mirror pending: the workspace resolves to two projects.
