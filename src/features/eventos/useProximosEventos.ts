@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApiGet } from '@/utils/api';
 import type { Evento, PDI, Tag } from '@/types';
+import { eventoTerminado } from './eventoTerminado';
 
 export interface ProximoEvento {
   id: number;
@@ -33,9 +34,8 @@ export function useProximosEventos() {
     .flatMap((evento) => {
       const { puntoDeInteres } = evento;
       const puntoDeInteresId = typeof puntoDeInteres === 'object' ? puntoDeInteres.id : puntoDeInteres;
-      const horaHasta = new Date(evento.horaHasta);
 
-      if (puntoDeInteresId === undefined || evento.estado === 'Cancelado' || !(horaHasta.getTime() > now)) {
+      if (puntoDeInteresId === undefined || evento.estado === 'Cancelado' || eventoTerminado(evento, now)) {
         return [];
       }
 
@@ -44,7 +44,7 @@ export function useProximosEventos() {
         titulo: evento.titulo,
         descripcion: evento.descripcion,
         horaDesde: new Date(evento.horaDesde),
-        horaHasta,
+        horaHasta: new Date(evento.horaHasta),
         tags: (evento.tags ?? []).filter((tag) => typeof tag === 'object'),
         puntoDeInteresId,
         lugar: puntos.get(puntoDeInteresId)?.nombre ?? '',

@@ -3,6 +3,7 @@ import { useApiGetById, addEventoToAgenda, removeEventoFromAgenda, checkEventoAg
 import { useUser } from '@/features/user';
 import { useAuthPrompt } from '@/features/auth';
 import EventCard from '@/features/eventos/EventCard';
+import { eventoTerminado } from '@/features/eventos/eventoTerminado';
 import ResultModal from '@/components/modals/ResultModal';
 import type { Evento } from '@/types';
 
@@ -20,6 +21,8 @@ const ListadoEventos: React.FC<ListadoEventosProps> = ({ pdiId, tagIds = [] }) =
   const [loadingEventos, setLoadingEventos] = useState<Set<number>>(new Set());
   const [showModal, setShowModal] = useState(false);
   const [modalConfig, setModalConfig] = useState({ success: true, message: '' });
+  // Read once per visit so that rendering stays pure.
+  const [ahora] = useState(() => Date.now());
 
   useEffect(() => {
     if (!user || !data?.eventos) return;
@@ -89,14 +92,17 @@ const ListadoEventos: React.FC<ListadoEventosProps> = ({ pdiId, tagIds = [] }) =
 
   if (loading) return <p className="text-slate-400 dark:text-slate-500 text-sm">Cargando eventos...</p>;
   if (error) return <p className="text-red-500 text-sm">{error}</p>;
-  if (!data || data.eventos.length === 0)
+
+  // Finished events are history: they are not offered to visitors.
+  const proximos = (data?.eventos ?? []).filter((evento) => !eventoTerminado(evento, ahora));
+  if (proximos.length === 0)
     return <p className="text-slate-400 dark:text-slate-500 text-sm">No hay eventos disponibles.</p>;
 
   // Filtrar por tags si hay alguno seleccionado
   const eventosFiltrados =
     tagIds.length === 0
-      ? data.eventos
-      : data.eventos.filter((evento) =>
+      ? proximos
+      : proximos.filter((evento) =>
           evento.tags?.some((tag) => {
             const tagId = typeof tag === 'number' ? tag : tag.id;
             return tagIds.includes(tagId);

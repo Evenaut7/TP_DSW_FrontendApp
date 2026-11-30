@@ -22,7 +22,8 @@ export default function CreatorEventsPage() {
     pdiData,
     pdiLoading,
     pdiError,
-    events,
+    proximos,
+    historial,
     allTags,
     user,
     goBack,
@@ -81,6 +82,75 @@ export default function CreatorEventsPage() {
     );
   }
 
+  const secciones = [
+    { titulo: 'Próximos', eventos: proximos, vacio: 'No hay eventos próximos.' },
+    { titulo: 'Historial', eventos: historial, vacio: 'Todavía no hay eventos finalizados.' },
+  ];
+
+  const renderEvento = (evento: Evento) => (
+    <div
+      key={evento.id}
+      className="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row gap-4 justify-between"
+    >
+      <div className="flex-1">
+        <div className="flex items-center gap-3 mb-2">
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+            {evento.titulo}
+          </h3>
+          <span
+            className={`px-2 py-0.5 text-xs font-medium rounded-full ${
+              evento.estado === 'Disponible'
+                ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+            }`}
+          >
+            {evento.estado}
+          </span>
+        </div>
+        <p className="text-slate-600 dark:text-slate-300 mb-4 line-clamp-2">
+          {evento.descripcion}
+        </p>
+        <div className="flex flex-wrap gap-4 text-sm text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-1.5">
+            <Calendar className="w-4 h-4" />
+            {formatDate(evento.horaDesde)}
+            {formatDate(evento.horaHasta) !==
+              formatDate(evento.horaDesde) &&
+              ` - ${formatDate(evento.horaHasta)}`}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Clock className="w-4 h-4" />
+            {formatTime(evento.horaDesde)} -{' '}
+            {formatTime(evento.horaHasta)}
+          </div>
+          {evento.tags && evento.tags.length > 0 && (
+            <div className="flex items-center gap-1.5">
+              <TagIcon className="w-4 h-4" />
+              {evento.tags.length} tags
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="flex md:flex-col gap-2 justify-center border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-700 pt-4 md:pt-0 md:pl-4">
+        <button
+          onClick={() => handleOpenEdit(evento)}
+          className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors text-sm font-medium"
+        >
+          <Edit className="w-4 h-4" />
+          Editar
+        </button>
+        <button
+          onClick={() => handleDelete(evento)}
+          className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg transition-colors text-sm font-medium"
+        >
+          <Trash2 className="w-4 h-4" />
+          Eliminar
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="page-background">
       <Navbar />
@@ -105,78 +175,27 @@ export default function CreatorEventsPage() {
         </PageHeader>
 
         {/* Lista de Eventos */}
-        <div className="grid gap-4">
-          {events.length === 0 ? (
-            <div className="text-center py-12 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 border-dashed">
-              <Calendar className="w-12 h-12 mx-auto text-slate-300 mb-3" />
-              <p className="text-slate-500">No hay eventos creados aún.</p>
-            </div>
-          ) : (
-            events.map((evento: Evento) => (
-              <div
-                key={evento.id}
-                className="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row gap-4 justify-between"
-              >
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                      {evento.titulo}
-                    </h3>
-                    <span
-                      className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                        evento.estado === 'Disponible'
-                          ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                          : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                      }`}
-                    >
-                      {evento.estado}
-                    </span>
-                  </div>
-                  <p className="text-slate-600 dark:text-slate-300 mb-4 line-clamp-2">
-                    {evento.descripcion}
-                  </p>
-                  <div className="flex flex-wrap gap-4 text-sm text-slate-500 dark:text-slate-400">
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="w-4 h-4" />
-                      {formatDate(evento.horaDesde)}
-                      {formatDate(evento.horaHasta) !==
-                        formatDate(evento.horaDesde) &&
-                        ` - ${formatDate(evento.horaHasta)}`}
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4" />
-                      {formatTime(evento.horaDesde)} -{' '}
-                      {formatTime(evento.horaHasta)}
-                    </div>
-                    {evento.tags && evento.tags.length > 0 && (
-                      <div className="flex items-center gap-1.5">
-                        <TagIcon className="w-4 h-4" />
-                        {evento.tags.length} tags
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex md:flex-col gap-2 justify-center border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-700 pt-4 md:pt-0 md:pl-4">
-                  <button
-                    onClick={() => handleOpenEdit(evento)}
-                    className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors text-sm font-medium"
-                  >
-                    <Edit className="w-4 h-4" />
-                    Editar
-                  </button>
-                  <button
-                    onClick={() => handleDelete(evento)}
-                    className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg transition-colors text-sm font-medium"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Eliminar
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+        {proximos.length === 0 && historial.length === 0 ? (
+          <div className="text-center py-12 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 border-dashed">
+            <Calendar className="w-12 h-12 mx-auto text-slate-300 mb-3" />
+            <p className="text-slate-500">No hay eventos creados aún.</p>
+          </div>
+        ) : (
+          <div className="space-y-8">
+            {secciones.map((seccion) => (
+              <section key={seccion.titulo} className="grid gap-4">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  {seccion.titulo} ({seccion.eventos.length})
+                </h2>
+                {seccion.eventos.length === 0 ? (
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{seccion.vacio}</p>
+                ) : (
+                  seccion.eventos.map(renderEvento)
+                )}
+              </section>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Modals */}

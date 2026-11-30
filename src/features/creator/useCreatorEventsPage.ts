@@ -13,6 +13,7 @@ import {
 } from '@/utils/api';
 import type { Evento, PDI, Tag } from '@/types';
 import type { EventoFormData } from '@/features/creator/CreatorEventModal';
+import { eventoTerminado } from '@/features/eventos/eventoTerminado';
 
 export function useCreatorEventsPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,7 +36,14 @@ export function useCreatorEventsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Evento | null>(null);
 
-  const events = pdiData?.eventos ?? [];
+  // Read once per visit so that rendering stays pure.
+  const [ahora] = useState(() => Date.now());
+  const porInicio = [...(pdiData?.eventos ?? [])].sort(
+    (a, b) => new Date(a.horaDesde).getTime() - new Date(b.horaDesde).getTime(),
+  );
+  // Upcoming: nearest first. History: most recent first.
+  const proximos = porInicio.filter((evento) => !eventoTerminado(evento, ahora));
+  const historial = porInicio.filter((evento) => eventoTerminado(evento, ahora)).reverse();
 
   // Modal Handlers
   const handleOpenCreate = () => {
@@ -129,7 +137,8 @@ export function useCreatorEventsPage() {
     pdiData,
     pdiLoading: pdiLoading || userLoading,
     pdiError,
-    events,
+    proximos,
+    historial,
     allTags,
     user,
     goBack,

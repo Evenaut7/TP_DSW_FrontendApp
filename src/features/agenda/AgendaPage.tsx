@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import EventCard from '@/features/eventos/EventCard';
+import { eventoTerminado } from '@/features/eventos/eventoTerminado';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import PantallaDeError from '@/components/ui/PantallaDeError';
 import RedirectScreen from '@/components/layout/RedirectScreen';
@@ -69,6 +70,8 @@ export default function AgendaPage() {
   // índice dentro de `claves` — navegamos por índice, no por string
   const [indiceMes, setIndiceMes] = useState(0);
   const [quitando, setQuitando] = useState<number | null>(null);
+  // Read once per visit so that rendering stays pure.
+  const [ahora] = useState(() => Date.now());
 
   const fetchAgenda = useCallback(async () => {
     setLoading(true);
@@ -113,7 +116,9 @@ export default function AgendaPage() {
 
   // ==================== DATOS ====================
 
-  const agrupados = agruparPorMes(eventos);
+  // Finished events stay saved, but the agenda only shows what is still ahead.
+  const proximos = eventos.filter((evento) => !eventoTerminado(evento, ahora));
+  const agrupados = agruparPorMes(proximos);
 
   // Solo los meses que tienen eventos, ordenados cronológicamente
   const claves = Array.from(agrupados.keys()).sort();
@@ -139,11 +144,15 @@ export default function AgendaPage() {
   // A failed request must not look like an empty agenda.
   if (error) return <PantallaDeError mensaje="Error al cargar tu agenda" error={error} />;
 
-  if (eventos.length === 0) {
+  if (proximos.length === 0) {
     return (
       <RedirectScreen
         title="Agenda vacía"
-        message="¡Todavía no tienes ningún evento en tu agenda!"
+        message={
+          eventos.length === 0
+            ? '¡Todavía no tienes ningún evento en tu agenda!'
+            : 'No tienes eventos próximos en tu agenda.'
+        }
         buttonText="Explorar localidades"
       />
     );
@@ -163,7 +172,7 @@ export default function AgendaPage() {
             </h1>
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 pl-10">
-            {`${eventos.length} evento${eventos.length !== 1 ? 's' : ''} guardado${eventos.length !== 1 ? 's' : ''}`}
+            {`${proximos.length} evento${proximos.length !== 1 ? 's' : ''} próximo${proximos.length !== 1 ? 's' : ''}`}
           </p>
         </div>
 
