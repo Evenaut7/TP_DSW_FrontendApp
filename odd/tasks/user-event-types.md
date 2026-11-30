@@ -11,7 +11,7 @@ Branch: `feat/user-event-types` in both repos, one commit per task; push and PR 
   - **RN07**: Un creador puede ser **municipal** o **privado**, no ambos.
   - **RN08**: Todo usuario (cliente o creador) debe pertenecer a **una única localidad**.
   - **RN37**: Una localidad tiene **un único usuario creador municipal**.
-- S4 (events base): `tipo` is `noPeriodico` (default), `periodico` or `festividad`; `creador` is stored; type and point cannot change; only known fields are applied; description up to 255. One function computes the next occurrence; none means history. Agreed: one point per event (RN18 allows several).
+- S4 (events base; amended by L12: a creator manages only the own events on a public point, and the point page shows whether it is "Privado" or "Estatal" and lets creators add events on public ones): `tipo` is `noPeriodico` (default), `periodico` or `festividad`; `creador` is stored; type and point cannot change; only known fields are applied; description up to 255. One function computes the next occurrence; none means history. Agreed: one point per event (RN18 allows several).
   - **RN13**: Si el punto de interés es público, **cualquier creador** puede gestionar eventos en él.
   - **RN14**: Si el punto de interés es privado, **solo su dueño (creador privado)** puede gestionar eventos allí.
   - **RN18**: Un evento ocurre en **uno o varios puntos de interés** y tiene un **creador**.
@@ -74,4 +74,8 @@ All tasks run inline.
 - L9 (2026-11-30): "vamos con la A": the branch uses the copy only when the environment sets `DEV_DB_NAME` (S1 amended; the user added it to `.env`). Commit `0c6ddc9`; nothing to revert before publishing.
 - R1-002 fixed in `92cc2cc` (RED 1 failing, then green), not reviewed yet. Open warnings: R3-002 an invalid session cookie may block registration; R3-003 concurrent writes could create two municipal creators in a locality.
 - L10 (2026-11-30): frontend review granted ("Revisar este cambio"), lineage `review-a7cbab0e77420198`: approved and acknowledged. Open: R3-001 registration shows no loading or error state for the locality list; R3-002 (suggestion) editing an account without a locality requires choosing one (none exists in the data).
+- L11 (2026-11-30): "Hay un error al editar el dueño de un PDI [...] me dice que \"El usuario es obligatorio\"" and "dale, limita a solo creadores." Tested by the user; backend `2ea4ed8` (138 unit tests), frontend `4abaf6b`.
+- L12 (2026-11-30): "Tmb tenemos que solucionar cómo podemos hacer que un creador de contenido pueda crear un evento aunque no tenga PDI propios. Se me ocurre que en el listado de /pdi/:id a partir de ahora muestre un cartel al lado del titulo que sea \"privado\" o \"estatal\". [...] en caso de ser un usuario creador, en la seccion de \"Próximos eventos\" del PDI, que esté la posibilidad de crear un nuevo evento (claramente solo en los PDI estatales). Algo que va a tener q ser obligatorio es que un creador cualquiera puede crear, EDITAR, y PODER BORRAR sus propios eventos en un pdi estatal a pesar de no ser dueño."
+- Open decision (L12): what happens to a creator's events when the account stops being a creator.
+- Found, not fixed: deleting a user who owns points removes favorites, agenda and reviews before the database rejects it; a role change reaches the session token up to 7 days later.
 - Engram mirror pending: the workspace resolves to two projects.
