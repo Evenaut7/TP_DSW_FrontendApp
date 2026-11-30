@@ -16,7 +16,7 @@ import CreatorEventModal from '@/features/creator/CreatorEventModal';
 import { useCreatorEventsPage } from '@/features/creator/useCreatorEventsPage';
 import type { Evento } from '@/types';
 import { useAuthAdmin } from '@/features/auth';
-import { enSuProximaFecha, esFestividad } from '@/features/eventos/ocurrencia';
+import { enSuProximaFecha, etiquetaRepeticion } from '@/features/eventos/ocurrencia';
 
 export default function CreatorEventsPage() {
   const {
@@ -122,7 +122,7 @@ export default function CreatorEventsPage() {
             {formatDate(visible.horaHasta) !==
               formatDate(visible.horaDesde) &&
               ` - ${formatDate(visible.horaHasta)}`}
-            {esFestividad(evento) && ' · Festividad anual'}
+            {etiquetaRepeticion(evento) && ` · ${etiquetaRepeticion(evento)}`}
           </div>
           <div className="flex items-center gap-1.5">
             <Clock className="w-4 h-4" />

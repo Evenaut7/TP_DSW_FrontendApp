@@ -5,6 +5,7 @@ import type { Evento, PDI, Tag, TipoEvento } from '@/types';
 import TagsSelector from '@/features/tags/TagsSelector';
 import { useUser } from '@/features/user';
 import { puedeCrearEventos, puedeCrearFestividad } from '@/features/eventos/permisosEventos';
+import { DIAS_SEMANA } from '@/features/eventos/ocurrencia';
 import { getImageUrl } from '@/utils/api';
 
 // Size of the database column.
@@ -32,7 +33,7 @@ const eventoSchema = z
   });
 
 type Campo = keyof z.infer<typeof eventoSchema>;
-type EventoErrors = Partial<Record<Campo, string>>;
+type EventoErrors = Partial<Record<Campo | 'dias' | 'repiteHasta', string>>;
 
 // ── Tipos ─────────────────────────────────────────────────────────────────────
 export interface EventoFormData {
@@ -51,6 +52,10 @@ export interface EventoFormData {
   imagen?: string | null;
   /** New image still to be uploaded. */
   imagenArchivo?: File;
+  // Periodic events only; an empty end date repeats forever.
+  dias: number[];
+  abreFeriado: boolean;
+  repiteHasta: string;
 }
 
 interface CreatorEventModalProps {
@@ -67,9 +72,9 @@ interface CreatorEventModalProps {
 
 const ESTADOS = ['Disponible', 'Cancelado'];
 
-// Periodic events will add their own entry.
 const TIPOS: Record<TipoEvento, { titulo: string; detalle: string }> = {
   noPeriodico: { titulo: 'No periódico', detalle: 'Ocurre una sola vez, en las fechas que elijas.' },
+  periodico: { titulo: 'Periódico', detalle: 'Se repite ciertos días de la semana.' },
   festividad: { titulo: 'Festividad', detalle: 'Se repite todos los años en la misma fecha.' },
 };
 
@@ -98,7 +103,18 @@ const emptyForm = (tipo: TipoEvento): EventoFormData => {
     fechaFin: today,
     estado: 'Disponible',
     tags: [],
+    dias: [],
+    abreFeriado: false,
+    repiteHasta: '',
   };
+};
+
+/** Each date of a periodic event ends the same day, or the next one when it runs past midnight. */
+const conFinDelDia = (form: EventoFormData): EventoFormData => {
+  if (form.tipo !== 'periodico' || !form.fecha) return form;
+  const fin = new Date(`${form.fecha}T00:00`);
+  if (form.horaHasta <= form.horaDesde) fin.setDate(fin.getDate() + 1);
+  return { ...form, fechaFin: toDateLocal(fin) };
 };
 
 const formDe = (evento: Evento): EventoFormData => {
@@ -117,6 +133,9 @@ const formDe = (evento: Evento): EventoFormData => {
     estado: evento.estado || 'Disponible',
     creador: typeof evento.creador === 'object' ? evento.creador?.id : evento.creador,
     imagen: evento.imagen,
+    dias: evento.dias ?? [],
+    abreFeriado: evento.abreFeriado ?? false,
+    repiteHasta: evento.repiteHasta ?? '',
     tags: Array.isArray(evento.tags) ? evento.tags.map((t) => (typeof t === 'number' ? t : t.id || 0)) : [],
   };
 };
@@ -150,7 +169,7 @@ function EventoWizard({
 }: CreatorEventModalProps) {
   const { user } = useUser();
   const tipos: TipoEvento[] = [];
-  if (pdi && puedeCrearEventos(user, pdi)) tipos.push('noPeriodico');
+  if (pdi && puedeCrearEventos(user, pdi)) tipos.push('noPeriodico', 'periodico');
   if (pdi && puedeCrearFestividad(user, pdi)) tipos.push('festividad');
 
   const [form, setForm] = useState<EventoFormData>(() =>
@@ -166,6 +185,7 @@ function EventoWizard({
   const paso = pasos[indice];
   const esUltimo = indice === pasos.length - 1;
   const esFestividad = form.tipo === 'festividad';
+  const esPeriodico = form.tipo === 'periodico';
 
   useEffect(() => {
     if (!form.imagenArchivo) return setVistaPrevia('');
@@ -199,7 +219,7 @@ function EventoWizard({
   /** Errors of the fields shown in the current step. */
   const erroresDelPaso = (): EventoErrors => {
     const found: EventoErrors = {};
-    const result = eventoSchema.safeParse(form);
+    const result = eventoSchema.safeParse(conFinDelDia(form));
     for (const issue of result.success ? [] : result.error.issues) {
       const campo = issue.path[0] as Campo;
       if (PASOS[paso].campos.includes(campo) && !found[campo]) found[campo] = issue.message;
@@ -209,6 +229,12 @@ function EventoWizard({
       new Date(`${form.fecha}T${form.horaDesde}`).getTime();
     if (paso === 'fecha' && esFestividad && duracion >= UN_ANIO) {
       found.horaHasta = 'Una festividad debe durar menos de un año';
+    }
+    if (paso === 'fecha' && esPeriodico) {
+      if (form.dias.length === 0) found.dias = 'Elegí al menos un día';
+      if (form.repiteHasta && form.repiteHasta < form.fecha) {
+        found.repiteHasta = 'La fecha final no puede ser anterior al inicio';
+      }
     }
     return found;
   };
@@ -226,7 +252,7 @@ function EventoWizard({
 
     setSubmitting(true);
     try {
-      const success = await onSubmit(form);
+      const success = await onSubmit(conFinDelDia(form));
       if (success) onClose();
     } finally {
       setSubmitting(false);
@@ -376,7 +402,65 @@ function EventoWizard({
               </>
             )}
 
-            {paso === 'fecha' && (
+            {paso === 'fecha' && esPeriodico && (
+              <>
+                <Field label="Días *" error={errors.dias}>
+                  <div className="flex flex-wrap gap-2">
+                    {DIAS_SEMANA.map((dia) => {
+                      const elegido = form.dias.includes(dia.valor);
+                      return (
+                        <button
+                          key={dia.valor}
+                          type="button"
+                          aria-pressed={elegido}
+                          aria-label={dia.plural}
+                          disabled={ocupado}
+                          onClick={() => {
+                            setForm((prev) => ({
+                              ...prev,
+                              dias: elegido ? prev.dias.filter((d) => d !== dia.valor) : [...prev.dias, dia.valor],
+                            }));
+                            setErrors((prev) => ({ ...prev, dias: undefined }));
+                          }}
+                          className={`px-3 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
+                            elegido
+                              ? 'bg-primary border-primary text-white'
+                              : 'border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-300 hover:border-primary'
+                          }`}
+                        >
+                          {dia.corto}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Field>
+                <div className="grid grid-cols-2 gap-4">
+                  <Field label="Hora inicio *" error={errors.horaDesde}>
+                    <input type="time" name="horaDesde" value={form.horaDesde} onChange={handleChange} disabled={ocupado} className={inputCls} />
+                  </Field>
+                  <Field label="Hora fin *" error={errors.horaHasta}>
+                    <input type="time" name="horaHasta" value={form.horaHasta} onChange={handleChange} disabled={ocupado} className={inputCls} />
+                  </Field>
+                  <Field label="Desde *" error={errors.fecha}>
+                    <input type="date" name="fecha" value={form.fecha} onChange={handleChange} disabled={ocupado} className={inputCls} />
+                  </Field>
+                  <Field label="Hasta (opcional)" error={errors.repiteHasta}>
+                    <input type="date" name="repiteHasta" value={form.repiteHasta} min={form.fecha} onChange={handleChange} disabled={ocupado} className={inputCls} />
+                  </Field>
+                </div>
+                <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.abreFeriado}
+                    disabled={ocupado}
+                    onChange={(e) => setForm((prev) => ({ ...prev, abreFeriado: e.target.checked }))}
+                  />
+                  Abre los feriados
+                </label>
+              </>
+            )}
+
+            {paso === 'fecha' && !esPeriodico && (
               <>
                 {esFestividad && (
                   <p className="text-sm text-slate-500 dark:text-slate-400">

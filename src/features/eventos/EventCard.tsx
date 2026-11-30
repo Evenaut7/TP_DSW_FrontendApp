@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Evento } from '@/types';
+import { etiquetaRepeticion } from './ocurrencia';
 
 type Props = {
   evento: Evento;
@@ -35,6 +36,7 @@ const EventCard: React.FC<Props> = ({ evento, children, className }) => {
         })
       : '';
 
+  const repeticion = etiquetaRepeticion(evento);
   const estado = evento.estado || 'Disponible';
   const estadoBadgeClasses =
     estado === 'Cancelado'
@@ -57,9 +59,9 @@ const EventCard: React.FC<Props> = ({ evento, children, className }) => {
           <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base md:text-lg leading-snug">
             {evento.titulo}
           </h3>
-          {evento.tipo === 'festividad' && (
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0 bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
-              Festividad anual
+          {repeticion && (
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
+              {repeticion}
             </span>
           )}
           <span

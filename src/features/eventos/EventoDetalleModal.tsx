@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, CalendarCheck, CalendarPlus, Clock, Loader2, MapPin, X } from 'lucide-react';
+import { Calendar, CalendarCheck, CalendarPlus, Clock, Loader2, MapPin, Repeat, X } from 'lucide-react';
 import { useAuthPrompt } from '@/features/auth';
 import { formatoEvento } from './formatoEvento';
 import { useAgendaEvento } from './useAgendaEvento';
@@ -76,8 +76,14 @@ export default function EventoDetalleModal({ evento, onClose }: EventoDetalleMod
           <p className="flex items-center gap-2">
             <Calendar className="w-4 h-4 shrink-0" />
             {fecha}
-            {evento.festividad && ' · Festividad anual'}
           </p>
+          {evento.repeticion && (
+            <p className="flex items-center gap-2">
+              <Repeat className="w-4 h-4 shrink-0" />
+              {evento.repeticion}
+              {evento.feriados && ` · ${evento.feriados}`}
+            </p>
+          )}
           <p className="flex items-center gap-2">
             <Clock className="w-4 h-4 shrink-0" />
             {horario}

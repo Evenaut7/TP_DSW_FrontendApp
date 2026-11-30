@@ -76,11 +76,16 @@ export type Evento = {
   tipo?: TipoEvento;
   /** Only festivities have one. */
   imagen?: string | null;
+  /** Weekdays of a periodic event, from 1 (Monday) to 7 (Sunday). */
+  dias?: number[] | null;
+  abreFeriado?: boolean | null;
+  /** Last date (YYYY-MM-DD) of a periodic event; none repeats forever. */
+  repiteHasta?: string | null;
   /** Dates of the current or next time it happens; null once it is history. */
   proxima?: { desde: string; hasta: string } | null;
 };
 
-export type TipoEvento = 'noPeriodico' | 'festividad';
+export type TipoEvento = 'noPeriodico' | 'periodico' | 'festividad';
 
 export type TipoTag = 'Evento' | 'Punto de Interés' | 'Actividad';
 

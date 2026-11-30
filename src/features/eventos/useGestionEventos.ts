@@ -56,6 +56,9 @@ export function useGestionEventos(pdiId: number | null, onChange: () => Promise<
     creador,
     imagen,
     imagenArchivo,
+    dias,
+    abreFeriado,
+    repiteHasta,
     ...formData
   }: EventoFormData) => {
     if (!pdiId) return false;
@@ -80,6 +83,8 @@ export function useGestionEventos(pdiId: number | null, onChange: () => Promise<
       // Left out unless an admin picked one; the backend assigns a festivity's creator.
       creador: esFestividad ? undefined : creador || undefined,
       imagen: esFestividad ? nombreImagen : undefined,
+      // An empty end date is sent as null, which removes it.
+      ...(formData.tipo === 'periodico' && { dias, abreFeriado, repiteHasta: repiteHasta || null }),
       horaDesde: formatTimestamp(fecha, formData.horaDesde),
       horaHasta: formatTimestamp(fechaFin, formData.horaHasta),
       tags: formData.tags || [],

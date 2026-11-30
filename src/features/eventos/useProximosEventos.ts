@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApiGet } from '@/utils/api';
 import type { Evento, PDI, Tag } from '@/types';
 import { eventoTerminado } from './eventoTerminado';
-import { enSuProximaFecha, esFestividad } from './ocurrencia';
+import { enSuProximaFecha, etiquetaFeriados, etiquetaRepeticion } from './ocurrencia';
 
 export interface ProximoEvento {
   id: number;
@@ -18,7 +18,9 @@ export interface ProximoEvento {
   lugar: string;
   /** File name or URL of the point of interest image; empty when it is unknown. */
   imagen: string;
-  festividad: boolean;
+  /** How it repeats; null for a non periodic event. */
+  repeticion: string | null;
+  feriados: string | null;
 }
 
 /**
@@ -56,7 +58,8 @@ export function useProximosEventos() {
         lugar: puntos.get(puntoDeInteresId)?.nombre ?? '',
         // A festivity may bring its own image.
         imagen: evento.imagen || (puntos.get(puntoDeInteresId)?.imagen ?? ''),
-        festividad: esFestividad(evento),
+        repeticion: etiquetaRepeticion(evento),
+        feriados: etiquetaFeriados(evento),
       };
     })
     .sort((a, b) => a.horaDesde.getTime() - b.horaDesde.getTime());
