@@ -69,7 +69,7 @@ function stepError(step: StepId, form: PDIFormData): string | null {
   }
   if (step === 'imagen' && !form.imagen) return 'Elige una imagen';
   if (step === 'ubicacion') {
-    if (!form.provincia || !form.localidad) return 'Selecciona la provincia y la localidad';
+    if (!form.provincia || !form.localidad) return 'Selecciona la localidad';
     if (!form.calle.trim() || !Number.isInteger(form.altura) || form.altura <= 0) {
       return 'Completa la calle y una altura válida';
     }
@@ -260,7 +260,7 @@ function PDIWizard({
                 form={form}
                 onChange={update}
                 provincias={provincias}
-                localidades={getLocalidadesByProvincia(form.provincia)}
+                getLocalidadesByProvincia={getLocalidadesByProvincia}
                 zoomLevel={zoomLevel}
                 onMapMove={(changes) => {
                   setManualOverride(true);

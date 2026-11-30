@@ -87,14 +87,24 @@ export function useAdminPDIs() {
     toast.success('PDI eliminado correctamente');
   };
 
-  // The locality list only carries the province id, so its name is looked up to tell namesakes apart.
-  const opcionesLocalidad = (localidades ?? [])
-    .map(({ id, nombre, provincia }) => {
-      const provinciaId = typeof provincia === 'object' ? provincia?.id : provincia;
-      const nombreProvincia = provincias?.find((p) => p.id === provinciaId)?.nombre;
-      return { id, label: nombreProvincia ? `${nombre} (${nombreProvincia})` : nombre };
-    })
-    .sort((a, b) => a.label.localeCompare(b.label));
+  const provinciasConId = (provincias ?? []).flatMap(({ id, nombre }) => (id ? [{ id, nombre }] : []));
 
-  return { pdis, opcionesLocalidad, creadores, loading, error, saving, handleCreate, handleDelete };
+  // The locality list carries each province as an id or as an object.
+  const getLocalidadesByProvincia = (provinciaId: number) =>
+    (localidades ?? []).flatMap(({ id, nombre, provincia }) => {
+      const propia = typeof provincia === 'object' ? provincia?.id : provincia;
+      return id && propia === provinciaId ? [{ id, nombre }] : [];
+    });
+
+  return {
+    pdis,
+    provincias: provinciasConId,
+    getLocalidadesByProvincia,
+    creadores,
+    loading,
+    error,
+    saving,
+    handleCreate,
+    handleDelete,
+  };
 }

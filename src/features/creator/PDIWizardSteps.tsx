@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 import { Check, ImagePlus } from 'lucide-react';
 import TagsSelector from '@/features/tags/TagsSelector';
+import SelectorLocalidad from '@/features/localidades/SelectorLocalidad';
 import SearchInput from '@/components/ui/SearchInput';
 import MapSelector from '@/components/map/MapSelector';
 import { matchesSearch } from '@/utils/search';
@@ -117,7 +118,7 @@ export function ImagenStep({ preview, onSelect }: { preview: string; onSelect: (
 
 interface UbicacionStepProps extends StepProps {
     provincias: Provincia[];
-    localidades: Localidad[];
+    getLocalidadesByProvincia: (provinciaId: number) => Localidad[];
     zoomLevel: number;
     onMapMove: (changes: Pick<PDIFormData, 'lat'> | Pick<PDIFormData, 'lng'>) => void;
     onManualOverride: (value: boolean) => void;
@@ -127,49 +128,31 @@ export function UbicacionStep({
     form,
     onChange,
     provincias,
-    localidades,
+    getLocalidadesByProvincia,
     zoomLevel,
     onMapMove,
     onManualOverride,
 }: UbicacionStepProps) {
     return (
         <div className="space-y-3">
-            <div className="grid sm:grid-cols-2 gap-3">
-                <select
-                    aria-label="Provincia"
-                    value={form.provincia}
-                    onChange={(e) => {
-                        const id = Number(e.target.value);
-                        onChange({
-                            provincia: id,
-                            provinciaNombre: provincias.find((p) => p.id === id)?.nombre,
-                            localidad: 0,
-                            localidadNombre: undefined,
-                        });
-                    }}
-                    className={INPUT_CLASS}
-                >
-                    <option value={0}>Seleccionar provincia</option>
-                    {provincias.map((p) => (
-                        <option key={p.id} value={p.id}>{p.nombre}</option>
-                    ))}
-                </select>
-                <select
-                    aria-label="Localidad"
-                    value={form.localidad}
-                    disabled={!form.provincia}
-                    onChange={(e) => {
-                        const id = Number(e.target.value);
-                        onChange({ localidad: id, localidadNombre: localidades.find((l) => l.id === id)?.nombre });
-                    }}
-                    className={INPUT_CLASS}
-                >
-                    <option value={0}>Seleccionar localidad</option>
-                    {localidades.map((l) => (
-                        <option key={l.id} value={l.id}>{l.nombre}</option>
-                    ))}
-                </select>
-            </div>
+            <SelectorLocalidad
+                value={form.localidad}
+                onChange={(id) => {
+                    // The province follows from the chosen locality.
+                    const provincia = provincias.find((p) => getLocalidadesByProvincia(p.id).some((l) => l.id === id));
+                    const localidad = provincia && getLocalidadesByProvincia(provincia.id).find((l) => l.id === id);
+                    onChange({
+                        provincia: provincia?.id ?? 0,
+                        provinciaNombre: provincia?.nombre,
+                        localidad: id,
+                        localidadNombre: localidad?.nombre,
+                    });
+                }}
+                opcionVacia="Seleccioná una localidad"
+                provincias={provincias}
+                getLocalidadesByProvincia={getLocalidadesByProvincia}
+                className="w-full"
+            />
             <div className="grid grid-cols-3 gap-3">
                 <input
                     type="text"

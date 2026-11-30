@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import { useUser } from '@/features/user';
 import { useProvinciasLocalidades } from '@/features/localidades';
+import SelectorLocalidad from '@/features/localidades/SelectorLocalidad';
 import { updateUser } from '@/utils/session';
 import Navbar from '@/components/layout/Navbar';
 import { useConfirm } from '@/context/useConfirm';
@@ -18,7 +19,6 @@ function PerfilPage() {
     const [nombre, setNombre] = useState('');
     const [gmail, setGmail] = useState('');
     const [cuit, setCuit] = useState('');
-    const [provinciaId, setProvinciaId] = useState<number>(0);
     const [localidadId, setLocalidadId] = useState<number>(0);
     
     const [showResult, setShowResult] = useState(false);
@@ -33,12 +33,8 @@ function PerfilPage() {
             setCuit(user.cuit || '');
             
             if (user.localidad) {
-                const localidadDelUsuario = user.localidad.id;
-                const provinciaDelUsuario = user.localidad.provincia.id;
-                setLocalidadId(localidadDelUsuario);
-                setProvinciaId(provinciaDelUsuario);
+                setLocalidadId(user.localidad.id);
             } else {
-                setProvinciaId(0);
                 setLocalidadId(0);
             }
         }
@@ -93,17 +89,6 @@ function PerfilPage() {
         if (confirmed) await saveProfile();
     };
 
-    const handleProvinciaChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const newProvinciaId = parseInt(e.target.value) || 0;
-        setProvinciaId(newProvinciaId);
-        setLocalidadId(0); 
-    };
-
-    const handleLocalidadChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const newLocalidadId = parseInt(e.target.value) || 0;
-        setLocalidadId(newLocalidadId);
-    };
-
     if (!user) {
         return (
             <>
@@ -156,39 +141,16 @@ function PerfilPage() {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="provincia">Provincia</label>
-                            <select
-                                id="provincia"
-                                className="form-select"
-                                value={provinciaId}
-                                onChange={handleProvinciaChange}
-                                disabled={loadingUbicaciones}
-                            >
-                                <option value={0}>Seleccionar provincia</option>
-                                {provincias.map((prov) => (
-                                    <option key={prov.id} value={prov.id}>
-                                        {prov.nombre}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div className="form-group">
                             <label htmlFor="localidad">Localidad</label>
-                            <select
+                            <SelectorLocalidad
                                 id="localidad"
-                                className="form-select"
                                 value={localidadId}
-                                onChange={handleLocalidadChange}
-                                disabled={provinciaId === 0 || loadingUbicaciones}
-                            >
-                                <option value={0}>Seleccionar localidad</option>
-                                {getLocalidadesByProvincia(provinciaId === 0 ? undefined : provinciaId).map((loc) => (
-                                    <option key={loc.id} value={loc.id}>
-                                        {loc.nombre}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setLocalidadId}
+                                opcionVacia="Seleccioná una localidad"
+                                provincias={provincias}
+                                getLocalidadesByProvincia={getLocalidadesByProvincia}
+                                actual={user.localidad ?? undefined}
+                            />
                         </div>
 
                         <div className="perfil-actions">

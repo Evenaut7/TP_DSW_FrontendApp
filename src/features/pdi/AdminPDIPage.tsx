@@ -10,6 +10,7 @@ import PantallaDeError from '@/components/ui/PantallaDeError';
 import SearchInput from '@/components/ui/SearchInput';
 import { useAuthAdmin } from '@/features/auth';
 import CreatorPDIModal from '@/features/creator/CreatorPDIModal';
+import SelectorLocalidad from '@/features/localidades/SelectorLocalidad';
 import { useUser } from '@/features/user';
 import { matchesSearch } from '@/utils/search';
 import { useAdminPDIs } from './useAdminPDIs';
@@ -20,7 +21,17 @@ export default function AdminPDIPage() {
   const navigate = useNavigate();
   const { user } = useUser();
   const { isAdmin, loading: loadingAuth } = useAuthAdmin();
-  const { pdis, opcionesLocalidad, creadores, loading, error, saving, handleCreate, handleDelete } = useAdminPDIs();
+  const {
+    pdis,
+    provincias,
+    getLocalidadesByProvincia,
+    creadores,
+    loading,
+    error,
+    saving,
+    handleCreate,
+    handleDelete,
+  } = useAdminPDIs();
   const [busqueda, setBusqueda] = useState('');
   const [localidadId, setLocalidadId] = useState(0); // 0: every locality
   const [showCreate, setShowCreate] = useState(false);
@@ -55,19 +66,14 @@ export default function AdminPDIPage() {
         </PageHeader>
 
         <div className="flex flex-col sm:flex-row gap-3 sm:justify-between">
-          <select
-            aria-label="Filtrar por localidad"
+          <SelectorLocalidad
             value={localidadId}
-            onChange={(e) => setLocalidadId(Number(e.target.value))}
-            className="w-full sm:w-72 px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-primary shadow-sm"
-          >
-            <option value={0}>Todas las localidades</option>
-            {opcionesLocalidad.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
+            onChange={setLocalidadId}
+            opcionVacia="Todas las localidades"
+            provincias={provincias}
+            getLocalidadesByProvincia={getLocalidadesByProvincia}
+            className="w-full sm:w-72"
+          />
           <SearchInput value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre" />
         </div>
 

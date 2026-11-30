@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { MapPin, X } from 'lucide-react';
 import MapSelector from '@/components/map/MapSelector';
+import SelectorLocalidad from '@/features/localidades/SelectorLocalidad';
 import { useGeocoding } from '@/components/map/useGeocoding';
 import { useReverseGeocoding } from '@/components/map/useReverseGeocoding';
 import type { Provincia } from '@/types';
@@ -81,16 +82,11 @@ const UbicacionModal: React.FC<UbicacionModalProps> = ({
     }
   }, [show]);
 
-  const localidadesFiltradas =
-    provincia === 0
-      ? todasLocalidades
-      : todasLocalidades.filter(
-          (l) => {
-            // El backend puede devolver la provincia como objeto o como id.
-            const p = l.provincia as unknown as number | { id: number } | undefined;
-            return (typeof p === 'object' ? p?.id : p) === provincia;
-          },
-        );
+  // El backend puede devolver la provincia como objeto o como id.
+  const provinciaDe = (l: Localidad) => {
+    const p = l.provincia as unknown as number | { id: number } | undefined;
+    return typeof p === 'object' ? p?.id : p;
+  };
 
   const localidadNombre = todasLocalidades.find(
     (l) => l.id === localidad,
@@ -161,42 +157,24 @@ const UbicacionModal: React.FC<UbicacionModalProps> = ({
 
         {/* Body */}
         <div className="px-6 py-5 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Provincia">
-              <select
-                value={provincia}
-                onChange={(e) => {
-                  setProvincia(Number(e.target.value));
-                  setManualOverride(false);
-                }}
-                className={inputCls}
-              >
-                <option value={0}>Seleccioná una provincia</option>
-                {provincias.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nombre}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Localidad">
-              <select
-                value={localidad}
-                onChange={(e) => {
-                  setLocalidad(Number(e.target.value));
-                  setManualOverride(false);
-                }}
-                className={inputCls}
-              >
-                <option value={0}>Seleccioná una localidad</option>
-                {localidadesFiltradas.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.nombre}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
+          <Field label="Localidad">
+            <SelectorLocalidad
+              value={localidad}
+              onChange={(id) => {
+                const elegida = todasLocalidades.find((l) => l.id === id);
+                setLocalidad(id);
+                setProvincia((elegida && provinciaDe(elegida)) ?? 0);
+                setManualOverride(false);
+              }}
+              opcionVacia="Seleccioná una localidad"
+              provincias={provincias.flatMap((p) => (p.id ? [{ id: p.id, nombre: p.nombre }] : []))}
+              getLocalidadesByProvincia={(provinciaId) =>
+                todasLocalidades.filter((l) => provinciaDe(l) === provinciaId)
+              }
+              actual={todasLocalidades.find((l) => l.id === localidad)}
+              className="w-full"
+            />
+          </Field>
 
           <div className="grid grid-cols-2 gap-4">
             <Field label="Calle">
