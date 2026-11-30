@@ -31,9 +31,9 @@ Assumptions: the open decisions of design section 8 follow the proposed answers 
 
 | ID | Task | Specs | Repo | Status |
 |---|---|---|---|---|
-| T0.1 | Separate database for the branch | S1 | back | code committed; waiting for the user to run `crear-base-dev.sh` |
-| T0.2 | Permissions to register, edit, delete and read users | S2 | back | pending |
-| T0.3 | Adapt the screens that use users | S2 | front | pending |
+| T0.1 | Separate database for the branch | S1 | back | done, `2962fc0` |
+| T0.2 | Permissions to register, edit, delete and read users | S2 | back | done, `b9c94f9` |
+| T0.3 | Adapt the screens that use users | S2 | front | done, with this file; browser test pending |
 | T1.1 | `tipoCreador`, one municipal per locality, required locality, rejected changes | S3 | back | pending |
 | T1.2 | User administration: private or municipal, Cliente label | S3 | front | pending |
 | T1.3 | Registration with locality, seed data | S3 | both | pending |
@@ -60,4 +60,8 @@ All tasks run inline.
 - L3 (2026-11-30): "qué sería T0.1 resguardo y modo seguro q impide borrar? se me ocurre crear una branch, que al iniciar cree una base de datos nueva par alos campos nuevos"
 - L4 (2026-11-30): accepted a one-time copy `traveldb_dev` instead of creating it on every start (the app's database user cannot create databases): "dale, avancemos"
 - T0.1 (2026-11-30): 73 unit tests and build pass; the branch resolves `traveldb_dev`. `crear-base-dev.sh` (project root, outside the repos) tested against a temporary MySQL server: copy, grants, row counts, refusal to overwrite.
+- T0.1 (2026-11-30): the user ran the script; 12 tables match, the app user connects to `traveldb_dev`, no pending schema changes.
+- L5 (2026-11-30): "mandale" (start T0.2).
+- T0.2: RED 12 failing, GREEN 97 unit tests; integration test 5 passing against `traveldb_dev`; build ok.
+- T0.3: only the users page (restricted screen before the list error) and the point editor (users loaded for admins only) needed changes.
 - Engram mirror pending: the workspace resolves to two projects.

@@ -2,7 +2,7 @@ import { getErrorMessage } from '@/utils/errors';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { useApiGet, getPDIById, uploadImage, updatePDI, getImageUrl, API_BASE_URL } from '@/utils/api';
+import { apiGet, useApiGet, getPDIById, uploadImage, updatePDI, getImageUrl, API_BASE_URL } from '@/utils/api';
 import { useUser } from '@/features/user';
 import { useAuthAdmin } from '@/features/auth';
 import type { Tag, Provincia, PDI, User } from '@/types';
@@ -49,9 +49,17 @@ export function useEditPDI() {
   const { isAdmin } = useAuthAdmin();
 
   const { data: allTags } = useApiGet<Tag[]>('/api/tags');
-  const { data: usuarios } = useApiGet<NonNullable<User>[]>('/api/usuarios');
   const { data: provincias } = useApiGet<Provincia[]>('/api/provincias');
   const { data: todasLocalidades } = useApiGet<Localidad[]>('/api/localidades');
+
+  // Only admins may list users, and only they choose the owner.
+  const [usuarios, setUsuarios] = useState<NonNullable<User>[]>([]);
+  useEffect(() => {
+    if (!isAdmin) return;
+    apiGet<NonNullable<User>[]>('/api/usuarios').then((response) => {
+      if (response.success && response.data) setUsuarios(response.data as NonNullable<User>[]);
+    });
+  }, [isAdmin]);
 
   const [form, setForm] = useState<PDIFormValues>({
     nombre: '',

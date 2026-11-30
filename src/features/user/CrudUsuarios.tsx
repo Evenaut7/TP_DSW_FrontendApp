@@ -160,10 +160,11 @@ const CrudUsuarios = () => {
     if ((loadingAuth && !isAdmin) || loadingUsuarios)
         return <PantallaDeCarga mensaje="usuarios" />;
 
+    // Checked first: the list request fails for anyone who is not an admin.
+    if (!user || isAdmin === false) return <RedirectScreen />;
+
     if (errorUsuarios)
         return <PantallaDeError mensaje="Error al cargar usuarios" error={errorUsuarios} />;
-
-    if (!user || isAdmin === false) return <RedirectScreen />;
 
     return (
         <div className="page-background">
