@@ -39,12 +39,12 @@ Assumptions: the open decisions of design section 8 follow the proposed answers 
 | T1.3 | Registration with locality, seed data | S3 | both | done: seed in `22d10e2`, form with this file; browser test pending |
 | T2.1 | `tipo` and `creador`, validation by type, restricted edit | S4 | back | done, `a3d6601` (only `noPeriodico` is accepted for now) |
 | T2.2 | RN13 and RN14 permissions; no role change with upcoming events | S4 | back | done, `a3d6601` |
-| T2.3 | Next occurrence and `proxima` in responses | S4 | back | pending; moved to the start of phase 3, where it is first needed |
+| T2.3 | Next occurrence and `proxima` in responses | S4 | back | done, `fa9a63a` |
 | T2.4 | Point type badge, event actions by permission, creator picker for admins | S4 | front | done, `b7669a6`; browser test pending. Reading `proxima` goes with T2.3 |
-| T3.1 | Festivity: permissions, locality, optional image | S5 | back | pending |
-| T3.2 | Yearly repetition and email notice | S5 | back | pending |
-| T3.3 | Festivity form | S5 | front | pending |
-| T3.4 | Show festivities: lists, agenda, history, calendar | S5 | front | pending |
+| T3.1 | Festivity: permissions, locality, optional image | S5 | back | done, `fa9a63a` |
+| T3.2 | Yearly repetition and email notice | S5 | back | done, `fa9a63a` |
+| T3.3 | Step by step event form with type and image | S5 | front | done, `d0f5ca8`; browser test pending |
+| T3.4 | Show festivities: lists, agenda, history, calendar | S5 | front | done, `d0f5ca8`; browser test pending |
 | T4.1 | Periodic: fields, calculation, email notice | S6 | back | pending |
 | T4.2 | Periodic form | S6 | front | pending |
 | T4.3 | Show the repetition: lists, agenda, calendar | S6 | front | pending |
@@ -81,4 +81,7 @@ All tasks run inline.
 - T2.1, T2.2: RED 11 failing, GREEN 159 unit tests, build ok. Event permissions read the role from the database. T2.4: typecheck, lint, build and 14 permission cases ok.
 - L14 (2026-11-30): backend review of phase 2 granted ("Revisar este cambio"), lineage `review-86588471d34581e0`: approved and acknowledged. R3-001 fixed in `998bf7d` (RED 2 failing, then 159 passing). Open: R1-001 (suggestion) the municipal locality rule reads the role from the session token.
 - L15 (2026-11-30): frontend review of phase 2 granted ("Revisar este cambio"), lineage `review-ee00d09d22d9583b`: R3-001 (removing the creator was silently ignored) corrected in `5d2d092`, then approved and acknowledged. Open: R3-002 the form sends the current creator for non-admins (the backend accepts the unchanged value, covered by a test); R3-003 no notice if the creator list fails to load; R3-004 the screen permission rules have no committed test (no frontend runner).
+- L16 (2026-11-30): "genial, lo de eliminacion de usuraios bloqueado por eventos próximos anda. commitea" and "arranca con la sigueitne fase". Fixes committed (tag removal, user deletion). The step form was proposed and accepted with the phase.
+- Decision to confirm (amends the design and S5): festivities belong to the municipal office of their locality. Whoever holds it manages them, so they do not block a role change or a deletion (blocking would deadlock: one municipal creator per locality, so there is nobody to hand them to first). An admin who creates one has the locality's municipal creator assigned.
+- Phase 3: backend RED (module missing), GREEN 189 unit tests, build ok; frontend typecheck, lint, build and 12 rule cases ok. `recur=RRULE:FREQ=YEARLY` in the calendar link is untried.
 - Engram mirror pending: the workspace resolves to two projects.
