@@ -82,6 +82,8 @@ export type Tag = {
 };
 
 export type TipoUsuario = 'creador' | 'usuario' | 'admin';
+/** Only creators have it; a creator without it counts as private. */
+export type TipoCreador = 'privado' | 'municipal';
 
 export type User = {
   id?: number;
@@ -89,6 +91,7 @@ export type User = {
   gmail?: string;
   cuit?: string;
   tipo?: TipoUsuario;
+  tipoCreador?: TipoCreador | null;
   localidad?: Localidad | null;
   puntosDeInteres?: number[];
   favoritos?: PDI[];

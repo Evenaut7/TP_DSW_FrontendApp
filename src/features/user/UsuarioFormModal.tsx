@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { z } from 'zod';
 import { apiGet, apiPost, apiPut } from '@/utils/api';
-import type { TipoUsuario } from '@/types';
+import type { TipoCreador, TipoUsuario } from '@/types';
+import { useProvinciasLocalidades } from '@/features/localidades';
+import SelectorLocalidad from '@/features/localidades/SelectorLocalidad';
 import { ownedPdisMessage, type PdiResumen } from './ownedPdis';
 
 export interface Usuario {
@@ -10,6 +12,8 @@ export interface Usuario {
     nombre: string;
     gmail: string;
     tipo: TipoUsuario;
+    tipoCreador?: TipoCreador | null;
+    localidad?: { id: number; nombre: string } | null;
     cuit?: string | null;
     /** Points of interest the user owns, as listed by GET /api/usuarios. */
     puntosDeInteres?: PdiResumen[];
@@ -25,7 +29,7 @@ interface UsuarioFormModalProps {
 }
 
 const TIPOS: { value: TipoUsuario; label: string }[] = [
-    { value: 'usuario', label: 'Usuario' },
+    { value: 'usuario', label: 'Cliente' },
     { value: 'creador', label: 'Creador' },
     { value: 'admin', label: 'Administrador' },
 ];
@@ -45,6 +49,9 @@ export default function UsuarioFormModal({ usuario, isOwnAccount, onClose, onSav
     const [nombre, setNombre] = useState(usuario?.nombre ?? '');
     const [gmail, setGmail] = useState(usuario?.gmail ?? '');
     const [tipo, setTipo] = useState<TipoUsuario>(usuario?.tipo ?? 'usuario');
+    const [tipoCreador, setTipoCreador] = useState<TipoCreador>(usuario?.tipoCreador ?? 'privado');
+    const [localidadId, setLocalidadId] = useState(usuario?.localidad?.id ?? 0);
+    const { provincias, localidades, getLocalidadesByProvincia } = useProvinciasLocalidades();
     const [password, setPassword] = useState('');
     const [cuit, setCuit] = useState(usuario?.cuit ?? '');
     const [saving, setSaving] = useState(false);
@@ -56,6 +63,7 @@ export default function UsuarioFormModal({ usuario, isOwnAccount, onClose, onSav
         if (!emailSchema.safeParse(gmailValue).success || gmailValue.length > TEXT_MAX) {
             found.push('El email no tiene un formato válido');
         }
+        if (!localidadId) found.push('La localidad es obligatoria');
         if ((!isEdit || password) && password.length < PASSWORD_MIN) {
             found.push(`La contraseña debe tener al menos ${PASSWORD_MIN} caracteres`);
         }
@@ -74,7 +82,7 @@ export default function UsuarioFormModal({ usuario, isOwnAccount, onClose, onSav
     // A plain user cannot manage points of interest, so they must get another owner first.
     const demotionMessage = (pdis: PdiResumen[] | undefined): string | null => {
         const ownedMessage = ownedPdisMessage(pdis);
-        return isDemotion && ownedMessage ? `No es posible cambiar el tipo a Usuario. ${ownedMessage}` : null;
+        return isDemotion && ownedMessage ? `No es posible cambiar el tipo a Cliente. ${ownedMessage}` : null;
     };
 
     const handleSubmit = async (e: FormEvent) => {
@@ -102,6 +110,8 @@ export default function UsuarioFormModal({ usuario, isOwnAccount, onClose, onSav
             nombre: values.nombre,
             gmail: values.gmail,
             tipo,
+            tipoCreador: tipo === 'creador' ? tipoCreador : undefined,
+            localidad: localidadId,
             password: password || undefined,
             cuit: values.cuit || undefined,
         };
@@ -120,6 +130,9 @@ export default function UsuarioFormModal({ usuario, isOwnAccount, onClose, onSav
             nombre: res.data.nombre,
             gmail: res.data.gmail,
             tipo: res.data.tipo,
+            // Taken from the form: the save response carries only the locality id.
+            tipoCreador: tipo === 'creador' ? tipoCreador : null,
+            localidad: localidades.find((l) => l.id === localidadId) ?? usuario?.localidad,
             cuit: res.data.cuit,
         });
     };
@@ -190,6 +203,36 @@ export default function UsuarioFormModal({ usuario, isOwnAccount, onClose, onSav
                                 No es posible cambiar el tipo de la cuenta propia.
                             </p>
                         )}
+                    </div>
+                    {tipo === 'creador' && (
+                        <div>
+                            <label htmlFor="usuario-tipo-creador" className={LABEL_CLASS}>Tipo de creador</label>
+                            <select
+                                id="usuario-tipo-creador"
+                                value={tipoCreador}
+                                onChange={(e) => setTipoCreador(e.target.value as TipoCreador)}
+                                className={INPUT_CLASS}
+                            >
+                                <option value="privado">Privado</option>
+                                <option value="municipal">Municipal</option>
+                            </select>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                Cada localidad admite un solo creador municipal.
+                            </p>
+                        </div>
+                    )}
+                    <div>
+                        <label htmlFor="usuario-localidad" className={LABEL_CLASS}>Localidad</label>
+                        <SelectorLocalidad
+                            id="usuario-localidad"
+                            value={localidadId}
+                            onChange={setLocalidadId}
+                            opcionVacia="Seleccioná una localidad"
+                            provincias={provincias}
+                            getLocalidadesByProvincia={getLocalidadesByProvincia}
+                            actual={usuario?.localidad ?? undefined}
+                            className="w-full"
+                        />
                     </div>
                     <div>
                         <label htmlFor="usuario-password" className={LABEL_CLASS}>Contraseña</label>
