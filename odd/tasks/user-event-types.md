@@ -37,10 +37,10 @@ Assumptions: the open decisions of design section 8 follow the proposed answers 
 | T1.1 | `tipoCreador`, one municipal per locality, required locality, rejected changes | S3 | back | done, `22d10e2` |
 | T1.2 | User administration: private or municipal, Cliente label | S3 | front | done, `9887358`; browser test pending |
 | T1.3 | Registration with locality, seed data | S3 | both | done: seed in `22d10e2`, form with this file; browser test pending |
-| T2.1 | `tipo` and `creador`, validation by type, restricted edit | S4 | back | pending |
-| T2.2 | RN13 and RN14 permissions | S4 | back | pending |
-| T2.3 | Next occurrence and `proxima` in responses | S4 | back | pending |
-| T2.4 | Screens read `proxima`; actions follow permissions | S4 | front | pending |
+| T2.1 | `tipo` and `creador`, validation by type, restricted edit | S4 | back | done, `a3d6601` (only `noPeriodico` is accepted for now) |
+| T2.2 | RN13 and RN14 permissions; no role change with upcoming events | S4 | back | done, `a3d6601` |
+| T2.3 | Next occurrence and `proxima` in responses | S4 | back | pending; moved to the start of phase 3, where it is first needed |
+| T2.4 | Point type badge, event actions by permission, creator picker for admins | S4 | front | done, `b7669a6`; browser test pending. Reading `proxima` goes with T2.3 |
 | T3.1 | Festivity: permissions, locality, optional image | S5 | back | pending |
 | T3.2 | Yearly repetition and email notice | S5 | back | pending |
 | T3.3 | Festivity form | S5 | front | pending |
@@ -76,6 +76,7 @@ All tasks run inline.
 - L10 (2026-11-30): frontend review granted ("Revisar este cambio"), lineage `review-a7cbab0e77420198`: approved and acknowledged. Open: R3-001 registration shows no loading or error state for the locality list; R3-002 (suggestion) editing an account without a locality requires choosing one (none exists in the data).
 - L11 (2026-11-30): "Hay un error al editar el dueño de un PDI [...] me dice que \"El usuario es obligatorio\"" and "dale, limita a solo creadores." Tested by the user; backend `2ea4ed8` (138 unit tests), frontend `4abaf6b`.
 - L12 (2026-11-30): "Tmb tenemos que solucionar cómo podemos hacer que un creador de contenido pueda crear un evento aunque no tenga PDI propios. Se me ocurre que en el listado de /pdi/:id a partir de ahora muestre un cartel al lado del titulo que sea \"privado\" o \"estatal\". [...] en caso de ser un usuario creador, en la seccion de \"Próximos eventos\" del PDI, que esté la posibilidad de crear un nuevo evento (claramente solo en los PDI estatales). Algo que va a tener q ser obligatorio es que un creador cualquiera puede crear, EDITAR, y PODER BORRAR sus propios eventos en un pdi estatal a pesar de no ser dueño."
-- Open decision (L12): what happens to a creator's events when the account stops being a creator.
+- L13 (2026-11-30): "dale, vamos con la A": an account with upcoming events cannot stop being a creator until they are deleted or handed to another creator.
 - Found, not fixed: deleting a user who owns points removes favorites, agenda and reviews before the database rejects it; a role change reaches the session token up to 7 days later.
+- T2.1, T2.2: RED 11 failing, GREEN 159 unit tests, build ok. Event permissions read the role from the database. T2.4: typecheck, lint, build and 14 permission cases ok.
 - Engram mirror pending: the workspace resolves to two projects.
