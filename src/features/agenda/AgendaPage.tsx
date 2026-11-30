@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CalendarDays,
+  CalendarPlus,
   MapPin,
   Trash2,
   ChevronLeft,
@@ -10,13 +11,18 @@ import {
 import Navbar from '@/components/layout/Navbar';
 import EventCard from '@/features/eventos/EventCard';
 import { eventoTerminado } from '@/features/eventos/eventoTerminado';
+import { enlaceGoogleCalendar } from '@/features/agenda/googleCalendar';
 import PantallaDeCarga from '@/components/ui/PantallaDeCarga';
 import PantallaDeError from '@/components/ui/PantallaDeError';
 import RedirectScreen from '@/components/layout/RedirectScreen';
 import { useUser } from '@/features/user';
-import { getAgendaUsuario, removeEventoFromAgenda } from '@/utils/api';
+import {
+  getAgendaUsuario,
+  removeEventoFromAgenda,
+  useApiGet,
+} from '@/utils/api';
 import { showSuccess, showValidationError } from '@/utils/notifications';
-import type { Evento } from '@/types';
+import type { Evento, PDI } from '@/types';
 
 // ==================== HELPERS ====================
 
@@ -72,6 +78,8 @@ export default function AgendaPage() {
   const [quitando, setQuitando] = useState<number | null>(null);
   // Read once per visit so that rendering stays pure.
   const [ahora] = useState(() => Date.now());
+  // The agenda only brings the point id: its address comes from the points list.
+  const { data: puntos } = useApiGet<PDI[]>('/api/puntosDeInteres');
 
   const fetchAgenda = useCallback(async () => {
     setLoading(true);
@@ -106,11 +114,13 @@ export default function AgendaPage() {
     }
   };
 
+  const idDelPunto = (evento: Evento) =>
+    typeof evento.puntoDeInteres === 'number'
+      ? evento.puntoDeInteres
+      : evento.puntoDeInteres?.id;
+
   const handleVerPDI = (evento: Evento) => {
-    const pdiId =
-      typeof evento.puntoDeInteres === 'number'
-        ? evento.puntoDeInteres
-        : evento.puntoDeInteres?.id;
+    const pdiId = idDelPunto(evento);
     if (pdiId) navigate(`/pdi/${pdiId}`);
   };
 
@@ -233,20 +243,32 @@ export default function AgendaPage() {
         <div className="space-y-4">
           {eventosMesActivo.map((evento) => (
             <EventCard key={evento.id} evento={evento}>
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-600 w-full">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-600 w-full">
                 {evento.puntoDeInteres && (
                   <button
                     onClick={() => handleVerPDI(evento)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:border-primary hover:text-primary dark:hover:text-primary transition-colors"
+                    className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:border-primary hover:text-primary dark:hover:text-primary transition-colors"
                   >
                     <MapPin className="w-3.5 h-3.5" />
                     Ver lugar
                   </button>
                 )}
+                <a
+                  href={enlaceGoogleCalendar(
+                    evento,
+                    puntos?.find((pdi) => pdi.id === idDelPunto(evento)),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:border-primary hover:text-primary dark:hover:text-primary transition-colors"
+                >
+                  <CalendarPlus className="w-3.5 h-3.5" />
+                  Agregar a Google Calendar
+                </a>
                 <button
                   onClick={() => handleQuitarDeAgenda(evento.id!)}
                   disabled={quitando === evento.id}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:border-red-300 hover:text-red-500 dark:hover:text-red-400 transition-colors disabled:opacity-50 ml-auto"
+                  className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:border-red-300 hover:text-red-500 dark:hover:text-red-400 transition-colors disabled:opacity-50 sm:ml-auto"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   {quitando === evento.id
