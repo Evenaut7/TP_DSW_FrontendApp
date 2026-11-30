@@ -1,0 +1,63 @@
+# User and event types
+
+Branch: `feat/user-event-types` in both repos, one commit per task; push and PR only when the user asks (ask-on-risk). Backend runner: mocha, unit files only (`integration.test.ts` writes to a database). Frontend: typecheck, lint, build (no test runner). Design: `../../../DISENO-usuarios-eventos.md` (project root, outside the repos).
+
+## Specs
+
+- S1 (database): while on the branch the backend uses its own database, `traveldb_dev`, a copy of `traveldb`; `main` keeps using `traveldb` untouched. The branch goes back to `traveldb` before it is published, and the real database is backed up before the merged code first starts.
+- S2 (user permissions): anonymous register only creates `usuario` or private `creador`; an admin creates any type. Editing: the user or an admin; `tipo` and `tipoCreador`: admin only. Delete and list: admin. Read one: the user or an admin.
+- S3 (user types): `tipoCreador` is `privado` or `municipal`, only for `creador`; a creator without it counts as private. Locality is required at registration.
+  - **RN02**: Un usuario puede ser **cliente** o **creador**, pero no ambos.
+  - **RN07**: Un creador puede ser **municipal** o **privado**, no ambos.
+  - **RN08**: Todo usuario (cliente o creador) debe pertenecer a **una única localidad**.
+  - **RN37**: Una localidad tiene **un único usuario creador municipal**.
+- S4 (events base): `tipo` is `noPeriodico` (default), `periodico` or `festividad`; `creador` is stored; type and point cannot change; only known fields are applied; description up to 255. One function computes the next occurrence; none means history. Agreed: one point per event (RN18 allows several).
+  - **RN13**: Si el punto de interés es público, **cualquier creador** puede gestionar eventos en él.
+  - **RN14**: Si el punto de interés es privado, **solo su dueño (creador privado)** puede gestionar eventos allí.
+  - **RN18**: Un evento ocurre en **uno o varios puntos de interés** y tiene un **creador**.
+  - **RN20**: Un evento puede ser **periódico, no periódico o festividad**.
+  - **RN21**: Un evento tiene **fecha y hora de inicio y de fin**.
+- S5 (festivities): repeat every year on the same day; description required, image optional; an admin may create one naming the municipal creator.
+  - **RN23**: Las **festividades** son eventos creados exclusivamente por **creadores municipales**.
+  - **RN24**: Un creador municipal solo puede gestionar festividades **dentro de su propia localidad**.
+  - **RN25**: Las festividades pueden realizarse en puntos de interés **públicos o privados** de su localidad.
+  - **RN26**: Una festividad requiere **descripción obligatoria**; la **imagen es opcional**.
+- S6 (periodic): `dias` (1-7), `abreFeriado` (shown only), optional `repiteHasta` (not in the DER).
+- S7 (optional): several dates for non periodic events.
+
+Assumptions: the open decisions of design section 8 follow the proposed answers until the group says otherwise. Adding `fechaDeAgregacion` is out of scope.
+
+## Tasks
+
+| ID | Task | Specs | Repo | Status |
+|---|---|---|---|---|
+| T0.1 | Separate database for the branch | S1 | back | code committed; waiting for the user to run `crear-base-dev.sh` |
+| T0.2 | Permissions to register, edit, delete and read users | S2 | back | pending |
+| T0.3 | Adapt the screens that use users | S2 | front | pending |
+| T1.1 | `tipoCreador`, one municipal per locality, required locality, rejected changes | S3 | back | pending |
+| T1.2 | User administration: private or municipal, Cliente label | S3 | front | pending |
+| T1.3 | Registration with locality, seed data | S3 | both | pending |
+| T2.1 | `tipo` and `creador`, validation by type, restricted edit | S4 | back | pending |
+| T2.2 | RN13 and RN14 permissions | S4 | back | pending |
+| T2.3 | Next occurrence and `proxima` in responses | S4 | back | pending |
+| T2.4 | Screens read `proxima`; actions follow permissions | S4 | front | pending |
+| T3.1 | Festivity: permissions, locality, optional image | S5 | back | pending |
+| T3.2 | Yearly repetition and email notice | S5 | back | pending |
+| T3.3 | Festivity form | S5 | front | pending |
+| T3.4 | Show festivities: lists, agenda, history, calendar | S5 | front | pending |
+| T4.1 | Periodic: fields, calculation, email notice | S6 | back | pending |
+| T4.2 | Periodic form | S6 | front | pending |
+| T4.3 | Show the repetition: lists, agenda, calendar | S6 | front | pending |
+| T5.1 | Optional: several dates | S7 | back | pending |
+| T5.2 | Optional: several dates | S7 | front | pending |
+
+All tasks run inline.
+
+## Log
+
+- L1 (2026-11-30): "Avanzá con el dieño de usuarios y de eventos. Yo tengo que avanzar con otras cosas. Planifica y diseña, todvía no apliques nd"
+- L2 (2026-11-30): "Bien. Ahora sí, para estos cambios vamos a trabajar en branch y las vamos a terminar publicando. Con rspecto a RN18, lo charlé con los chicos y acordamos un solo lugar por evento."
+- L3 (2026-11-30): "qué sería T0.1 resguardo y modo seguro q impide borrar? se me ocurre crear una branch, que al iniciar cree una base de datos nueva par alos campos nuevos"
+- L4 (2026-11-30): accepted a one-time copy `traveldb_dev` instead of creating it on every start (the app's database user cannot create databases): "dale, avancemos"
+- T0.1 (2026-11-30): 73 unit tests and build pass; the branch resolves `traveldb_dev`. `crear-base-dev.sh` (project root, outside the repos) tested against a temporary MySQL server: copy, grants, row counts, refusal to overwrite.
+- Engram mirror pending: the workspace resolves to two projects.
