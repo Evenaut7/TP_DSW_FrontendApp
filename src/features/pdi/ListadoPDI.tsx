@@ -8,6 +8,8 @@ interface PDIData {
   imagen: string;
   calle: string;
   altura: number;
+  /** Tags shared with the user's favorites or agenda, shown as the reason for a recommendation. */
+  tagsEnComun?: { id: number; nombre: string }[];
 }
 
 interface ListadoPDIProps {
@@ -50,6 +52,11 @@ const ListadoPDI = ({ pdis }: ListadoPDIProps) => {
               <p className="text-slate-500 dark:text-slate-300 text-sm leading-relaxed line-clamp-3 flex-1">
                 {pdi.descripcion}
               </p>
+              {pdi.tagsEnComun && (
+                <p className="text-primary text-xs font-semibold">
+                  Porque te gusta {pdi.tagsEnComun.map((tag) => `#${tag.nombre}`).join(' ')}
+                </p>
+              )}
               <div className="pt-1 mt-auto">
                 <span className="inline-flex items-center gap-1 text-primary text-sm font-semibold group-hover:gap-2 transition-all">
                   Ver más

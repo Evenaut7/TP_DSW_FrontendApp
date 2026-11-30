@@ -7,13 +7,14 @@ import AuthModal from '@/features/auth/AuthModal';
 import RegisterModal from '@/features/auth/RegisterModal';
 import WelcomeModal from '@/features/auth/WelcomeModal';
 import { useUser } from '@/features/user';
+import RecomendadosSection from '@/features/recomendaciones/RecomendadosSection';
 
 export default function HomePage() {
   const [showAuth, setShowAuth] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [welcomeName, setWelcomeName] = useState('');
-  const { refreshUser } = useUser();
+  const { user, refreshUser } = useUser();
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-900">
@@ -21,6 +22,8 @@ export default function HomePage() {
       {/* Navbar floats over content, no padding needed */}
       <div>
         <HeroSection onLoginClick={() => setShowAuth(true)} />
+        {/* The key reloads the suggestions when another account signs in. */}
+        {user && <RecomendadosSection key={user.id} />}
         <CityGrid />
         <Footer />
       </div>
