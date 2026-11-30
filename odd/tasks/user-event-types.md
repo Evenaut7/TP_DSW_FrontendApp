@@ -4,7 +4,7 @@ Branch: `feat/user-event-types` in both repos, one commit per task; push and PR 
 
 ## Specs
 
-- S1 (database): while on the branch the backend uses its own database, `traveldb_dev`, a copy of `traveldb`; `main` keeps using `traveldb` untouched. The branch goes back to `traveldb` before it is published, and the real database is backed up before the merged code first starts.
+- S1 (database): a machine working on the branch sets `DEV_DB_NAME=traveldb_dev`, a copy of `traveldb`; `main` ignores it and keeps using `traveldb`. Without the variable the branch behaves like `main`. The real database is backed up before the merged code first starts.
 - S2 (user permissions): anonymous register only creates `usuario` or private `creador`; an admin creates any type. Editing: the user or an admin; `tipo` and `tipoCreador`: admin only. Delete and list: admin. Read one: the user or an admin.
 - S3 (user types): `tipoCreador` is `privado` or `municipal`, only for `creador`; a creator without it counts as private. Locality is required at registration.
   - **RN02**: Un usuario puede ser **cliente** o **creador**, pero no ambos.
@@ -70,4 +70,7 @@ All tasks run inline.
 - L7 (2026-11-30): "listo genial, lo probe, sigamos" (phase 0 tested by the user; the offered independent verifier was not requested).
 - T1.1: RED 17 failing, GREEN 122 unit tests, integration 5 passing against `traveldb_dev` (column `tipo_creador` already applied), build ok. Rejecting changes to a municipal creator with festivities moves to T3.1.
 - T1.2, T1.3: typecheck, lint and build ok.
+- L8 (2026-11-30): native review of phases 0-1 granted ("Revisar este cambio"), lineage `review-16c9c6aa409d530f`: correction for R1-001/R3-001, then approved and acknowledged.
+- L9 (2026-11-30): "vamos con la A": the branch uses the copy only when the environment sets `DEV_DB_NAME` (S1 amended; the user added it to `.env`). Commit `0c6ddc9`; nothing to revert before publishing.
+- R1-002 fixed in `92cc2cc` (RED 1 failing, then green), not reviewed yet. Open warnings: R3-002 an invalid session cookie may block registration; R3-003 concurrent writes could create two municipal creators in a locality.
 - Engram mirror pending: the workspace resolves to two projects.
