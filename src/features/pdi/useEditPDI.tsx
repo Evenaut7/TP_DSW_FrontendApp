@@ -52,12 +52,13 @@ export function useEditPDI() {
   const { data: provincias } = useApiGet<Provincia[]>('/api/provincias');
   const { data: todasLocalidades } = useApiGet<Localidad[]>('/api/localidades');
 
-  // Only admins may list users, and only they choose the owner.
+  // Only admins may list users, and only they choose the owner, who must be a creator.
   const [usuarios, setUsuarios] = useState<NonNullable<User>[]>([]);
   useEffect(() => {
     if (!isAdmin) return;
     apiGet<NonNullable<User>[]>('/api/usuarios').then((response) => {
-      if (response.success && response.data) setUsuarios(response.data as NonNullable<User>[]);
+      if (!response.success || !response.data) return;
+      setUsuarios((response.data as NonNullable<User>[]).filter((u) => u.tipo === 'creador'));
     });
   }, [isAdmin]);
 
@@ -151,9 +152,11 @@ export function useEditPDI() {
   // ── Handlers ─────────────────────────────────────────────────────────────
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
+    // A select reports its value as text, but the owner is an id.
+    const isNumber = type === 'number' || name === 'usuario';
     setForm((f) => ({
       ...f,
-      [name]: type === 'number' ? (value === '' ? 0 : Number(value)) : value,
+      [name]: isNumber ? (value === '' ? 0 : Number(value)) : value,
     }));
     setErrors((prev) => ({ ...prev, [name]: undefined }));
   };

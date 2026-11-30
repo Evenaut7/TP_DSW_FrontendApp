@@ -77,12 +77,12 @@ export default function UsuarioFormModal({ usuario, isOwnAccount, onClose, onSav
         return found;
     };
 
-    const isDemotion = isEdit && tipo === 'usuario' && usuario.tipo !== 'usuario';
+    const isDemotion = isEdit && tipo !== 'creador' && tipo !== usuario.tipo;
 
-    // A plain user cannot manage points of interest, so they must get another owner first.
+    // Only creators own points of interest, so those points must get another owner first.
     const demotionMessage = (pdis: PdiResumen[] | undefined): string | null => {
         const ownedMessage = ownedPdisMessage(pdis);
-        return isDemotion && ownedMessage ? `No es posible cambiar el tipo a Cliente. ${ownedMessage}` : null;
+        return isDemotion && ownedMessage ? `No es posible cambiar el tipo a ${TIPOS.find((t) => t.value === tipo)?.label}. ${ownedMessage}` : null;
     };
 
     const handleSubmit = async (e: FormEvent) => {
