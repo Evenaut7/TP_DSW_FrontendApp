@@ -79,4 +79,5 @@ All tasks run inline.
 - L13 (2026-11-30): "dale, vamos con la A": an account with upcoming events cannot stop being a creator until they are deleted or handed to another creator.
 - Found, not fixed: deleting a user who owns points removes favorites, agenda and reviews before the database rejects it; a role change reaches the session token up to 7 days later.
 - T2.1, T2.2: RED 11 failing, GREEN 159 unit tests, build ok. Event permissions read the role from the database. T2.4: typecheck, lint, build and 14 permission cases ok.
+- L14 (2026-11-30): backend review of phase 2 granted ("Revisar este cambio"), lineage `review-86588471d34581e0`: approved and acknowledged. R3-001 fixed in `998bf7d` (RED 2 failing, then 159 passing). Open: R1-001 (suggestion) the municipal locality rule reads the role from the session token.
 - Engram mirror pending: the workspace resolves to two projects.
