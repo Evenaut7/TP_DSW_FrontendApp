@@ -44,6 +44,20 @@ Repositorio frontend para el Trabajo Práctico de DSW. Esta aplicación web perm
 * `npm run lint`: Ejecuta ESLint para analizar el código en busca de problemas.
 * `npm run preview`: Previsualiza localmente el build generado para producción.
 
+## 📱 Probar desde el celular
+
+1. Iniciar el backend en el puerto 3000.
+2. En VS Code, reenviar **solo el puerto 5173** (pestaña *Ports*) y copiar su dirección.
+3. Iniciar el frontend indicando esa dirección:
+
+   ```bash
+   TUNNEL_URL=https://<direccion-del-tunel>-5173.brs.devtunnels.ms pnpm dev
+   ```
+
+Con `TUNNEL_URL`, Vite reenvía `/api` y `/public` al backend local, por lo que no hace falta publicar el puerto 3000. Sin esa variable, el comportamiento es el habitual.
+
+> El túnel da acceso a la API y a sus datos: conviene mantenerlo privado y cerrarlo al terminar.
+
 ## 📁 Estructura del Proyecto
 
 ```text
