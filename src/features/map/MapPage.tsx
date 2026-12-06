@@ -19,20 +19,23 @@ interface PDI {
   };
 }
 
-// OpenStreetMap raster tiles: the same source MapSelector uses, with no API key to configure.
-const OSM_STYLE: maplibregl.StyleSpecification = {
+// Argenmap (IGN Argentina) raster tiles: cartografía oficial en español, sin API key.
+const ARGENMAP_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
-    osm: {
+    argenmap: {
       type: 'raster',
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      scheme: 'tms',
+      tiles: [
+        'https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{y}.png',
+      ],
       tileSize: 256,
-      maxzoom: 19,
+      maxzoom: 18,
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        '&copy; <a href="https://www.ign.gob.ar/">Instituto Geográfico Nacional</a> + <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     },
   },
-  layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+  layers: [{ id: 'argenmap', type: 'raster', source: 'argenmap' }],
 };
 
 function Modal({
@@ -100,9 +103,9 @@ export default function MapPage() {
 
     map.current = new maplibregl.Map({
       container: mapContainer.current,
-      style: OSM_STYLE,
+      style: ARGENMAP_STYLE,
       center: [-63.51, -37.53],
-      zoom: 0,
+      zoom: 3,
     });
 
     // Cypress drives the map through this handle; nobody else sets `window.Cypress`.

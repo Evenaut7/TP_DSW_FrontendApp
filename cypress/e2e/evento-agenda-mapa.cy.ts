@@ -82,8 +82,8 @@ describe('Use case: create an event, find it in the upcoming ones and save it to
   });
 
   it('shows the points of interest on the OpenStreetMap map and opens one from its popup', () => {
-    // The map tiles come from OpenStreetMap: a blank tile keeps the test off the network.
-    cy.intercept('https://tile.openstreetmap.org/**', { fixture: 'tile.png' }).as('teselas');
+    // The map tiles come from IGN Argenmap: a blank tile keeps the test off the network.
+    cy.intercept('https://wms.ign.gob.ar/**', { fixture: 'tile.png' }).as('teselas');
 
     puntoPorNombre(PUNTO).then((punto) => {
       cy.visit('/map');
