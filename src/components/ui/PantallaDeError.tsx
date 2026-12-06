@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar.tsx';
 
 type Props = {
@@ -42,12 +43,12 @@ const PantallaDeError: React.FC<Props> = ({ mensaje, error }) => {
                         <span className="text-red-600 dark:text-red-400 font-medium text-sm">{titulo}</span>
                         <span className="text-gray-500 dark:text-slate-400 text-sm">{descripcion}</span>
                     </div>
-                    <button
-                        onClick={() => window.location.reload()}
-                        className="mt-2 px-6 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-lg transition-colors"
+                    <Link
+                        to="/"
+                        className="mt-2 px-6 py-2 bg-red-500 hover:bg-red-600 text-white text-sm font-medium rounded-lg transition-colors no-underline"
                     >
-                        Reintentar
-                    </button>
+                        Volver al inicio
+                    </Link>
                 </div>
             </div>
         </>

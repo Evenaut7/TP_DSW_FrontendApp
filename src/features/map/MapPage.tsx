@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './MapPage.css';
@@ -76,6 +77,7 @@ function Modal({
 }
 
 export default function MapPage() {
+  const navigate = useNavigate();
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
@@ -188,7 +190,7 @@ export default function MapPage() {
         </div>
       `;
 
-      new maplibregl.Popup({
+      const popup = new maplibregl.Popup({
         offset: 20,
         closeButton: false,
         closeOnClick: true,
@@ -196,6 +198,11 @@ export default function MapPage() {
         .setLngLat(coordinates)
         .setHTML(popupHTML)
         .addTo(map.current!);
+
+      popup.getElement().querySelector('a')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        navigate(`/pdi/${props.id}`);
+      });
     });
 
     map.current.on('mouseenter', 'pdis-layer', () => {
@@ -216,7 +223,7 @@ export default function MapPage() {
         duration: 1500,
       });
     }
-  }, [mapLoaded, pdis]);
+  }, [mapLoaded, pdis, navigate]);
 
   return (
     <>
