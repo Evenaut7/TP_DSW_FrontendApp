@@ -103,6 +103,9 @@ export default function MapPage() {
       zoom: 0,
     });
 
+    // Cypress drives the map through this handle; nobody else sets `window.Cypress`.
+    if ('Cypress' in window) Object.assign(window, { __discoverMap: map.current });
+
     map.current.on('load', () => setMapLoaded(true));
 
     map.current.addControl(new maplibregl.NavigationControl(), 'bottom-left');

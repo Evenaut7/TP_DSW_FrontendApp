@@ -37,3 +37,8 @@ tsconfig.tsbuildinfo
 
 # local AI agent tooling artifacts
 .atl/
+
+# Cypress
+cypress/screenshots
+cypress/videos
+cypress/downloads

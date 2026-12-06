@@ -72,3 +72,17 @@ src/
 ```
 
 *Proyecto desarrollado para la cátedra de DSW.*
+
+
+## 🧪 Tests E2E (Cypress)
+
+Recorren la aplicación real sobre una base propia, `travel_e2e`, con su propio back (puerto 3001) y front (puerto 5174), así que se pueden correr con el entorno de desarrollo encendido.
+
+**Requisitos:** Chrome instalado, el repo del backend como carpeta hermana (`../TP_DSW_BackendApp`) y la base creada una vez con `crear-base-e2e.sh`.
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm e2e` | Resetea y puebla `travel_e2e`, levanta back y front, corre los tests y los apaga. |
+| `pnpm e2e:open` | Abre la interfaz de Cypress (antes levantar `pnpm --dir ../TP_DSW_BackendApp start:e2e` y `pnpm e2e:front`). |
+
+Casos cubiertos (`cypress/e2e/evento-agenda-mapa.cy.ts`): un creador inicia sesión, crea un evento, lo encuentra en Eventos, lo agenda y verifica el enlace a Google Calendar; y el mapa de OpenStreetMap muestra los puntos y abre uno desde su popup.
