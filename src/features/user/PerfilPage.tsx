@@ -20,6 +20,8 @@ function PerfilPage() {
     const [gmail, setGmail] = useState('');
     const [cuit, setCuit] = useState('');
     const [localidadId, setLocalidadId] = useState<number>(0);
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     
     const [showResult, setShowResult] = useState(false);
     const [resultSuccess, setResultSuccess] = useState(false);
@@ -57,11 +59,14 @@ function PerfilPage() {
             // CUIT is optional, but the backend rejects an empty string.
             cuit: cuit.trim() || undefined,
             localidad: localidadId === 0 ? undefined : localidadId,
+            password: password || undefined,
         });
 
         setSaving(false);
 
         if (result.success) {
+            setPassword('');
+            setConfirmPassword('');
             setResultSuccess(true);
             setResultMessage('Perfil actualizado correctamente');
             await refreshUser(); 
@@ -79,6 +84,18 @@ function PerfilPage() {
         if (user?.cuit && !cuit.trim()) {
             setResultSuccess(false);
             setResultMessage('Por ahora no es posible borrar el CUIT. Vuelve a ingresarlo para guardar.');
+            setShowResult(true);
+            return;
+        }
+        if (password && password.length < 6) {
+            setResultSuccess(false);
+            setResultMessage('La contraseña debe tener al menos 6 caracteres.');
+            setShowResult(true);
+            return;
+        }
+        if (password && password !== confirmPassword) {
+            setResultSuccess(false);
+            setResultMessage('Las contraseñas no coinciden.');
             setShowResult(true);
             return;
         }
@@ -152,6 +169,37 @@ function PerfilPage() {
                                 actual={user.localidad ?? undefined}
                             />
                         </div>
+
+                        <div className="form-group">
+                            <label htmlFor="input-nueva-contraseña">Nueva contraseña (opcional)</label>
+                            <input
+                                id="input-nueva-contraseña"
+                                className="form-control"
+                                type="password"
+                                value={password}
+                                autoComplete="new-password"
+                                placeholder="Dejar vacía para no cambiarla"
+                                onChange={(e) => {
+                                    setPassword(e.target.value);
+                                    if (!e.target.value) setConfirmPassword('');
+                                }}
+                            />
+                        </div>
+
+                        {password && (
+                            <div className="form-group">
+                                <label htmlFor="input-confirmar-contraseña">Confirmar nueva contraseña</label>
+                                <input
+                                    id="input-confirmar-contraseña"
+                                    className="form-control"
+                                    type="password"
+                                    value={confirmPassword}
+                                    autoComplete="new-password"
+                                    placeholder="Repetí la nueva contraseña"
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                />
+                            </div>
+                        )}
 
                         <div className="perfil-actions">
                             <button type="submit" className="btn-guardar" disabled={saving}>

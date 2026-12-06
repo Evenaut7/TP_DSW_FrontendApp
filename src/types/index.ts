@@ -117,6 +117,7 @@ export type UpdateUserData = {
   gmail?: string;
   cuit?: string;
   localidad?: number;
+  password?: string;
 };
 
 // ==================== RESPUESTAS DE API ====================
