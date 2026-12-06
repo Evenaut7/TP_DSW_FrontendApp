@@ -32,7 +32,12 @@ const ListadoEventos: React.FC<ListadoEventosProps> = ({ pdiId, tagIds = [] }) =
   const [ahora] = useState(() => Date.now());
 
   useEffect(() => {
-    if (!user || !data?.eventos) return;
+    // Without a session nothing is on the agenda: drop what the previous user had.
+    if (!user) {
+      setEventosAgendados(new Set());
+      return;
+    }
+    if (!data?.eventos) return;
 
     const checkAgendados = async () => {
       const checks = await Promise.all(
