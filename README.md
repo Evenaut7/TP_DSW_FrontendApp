@@ -83,6 +83,7 @@ Recorren la aplicación real sobre una base propia, `travel_e2e`, con su propio 
 | Comando | Qué hace |
 |---|---|
 | `pnpm e2e` | Resetea y puebla `travel_e2e`, levanta back y front, corre los tests y los apaga. |
+| `pnpm e2e:ui` | Lo mismo que `pnpm e2e`, pero abre la ventana de Cypress para ver y repetir los tests; al cerrarla apaga los servidores. |
 | `pnpm e2e:open` | Abre la interfaz de Cypress (antes levantar `pnpm --dir ../TP_DSW_BackendApp start:e2e` y `pnpm e2e:front`). |
 
 Casos cubiertos (`cypress/e2e/evento-agenda-mapa.cy.ts`): un creador inicia sesión, crea un evento, lo encuentra en Eventos, lo agenda y verifica el enlace a Google Calendar; y el mapa de OpenStreetMap muestra los puntos y abre uno desde su popup.

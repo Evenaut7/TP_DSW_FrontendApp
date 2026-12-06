@@ -11,7 +11,8 @@
     "e2e:open": "cypress open",
     "e2e:run": "cypress run --browser chrome",
     "e2e": "pnpm --dir ../TP_DSW_BackendApp e2e:reset && start-server-and-test \"pnpm --dir ../TP_DSW_BackendApp start:e2e\" http-get://localhost:3001/api/localidades \"cross-env VITE_API_BASE_URL=http://localhost:3001 vite --port 5174 --strictPort\" http://localhost:5174 \"cypress run --browser chrome\"",
-    "e2e:front": "cross-env VITE_API_BASE_URL=http://localhost:3001 vite --port 5174 --strictPort"
+    "e2e:front": "cross-env VITE_API_BASE_URL=http://localhost:3001 vite --port 5174 --strictPort",
+    "e2e:ui": "pnpm --dir ../TP_DSW_BackendApp e2e:reset && start-server-and-test \"pnpm --dir ../TP_DSW_BackendApp start:e2e\" http-get://localhost:3001/api/localidades \"cross-env VITE_API_BASE_URL=http://localhost:3001 vite --port 5174 --strictPort\" http://localhost:5174 \"cypress open --browser chrome\""
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.2.8",
